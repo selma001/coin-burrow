@@ -5,13 +5,15 @@ import { $, h } from './dom.js';
 import { initMonth, renderMonth, monthMoved } from './month.js';
 import { initYear, renderYear } from './year.js';
 import { initSettings, openSettings } from './settings.js';
+import { askSalary } from './new-month.js';
+import { openWelcome } from './welcome.js';
 
 const today = () => isoDay(new Date());
 
 /** Shared by all screens. `data` is only ever replaced through change(). */
 export const app = {
   data: null, view: 'month', month: monthOf(today()), today,
-  change, toast, show, render,
+  change, toast, show, render, setTheme,
   newId: () => crypto.randomUUID(),
 };
 
@@ -53,9 +55,16 @@ function show(month, view = app.view) {
   render();
 }
 
+/** Colours only. Also used to preview a theme before it is saved. */
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  draw();
+}
+
 let scene = {};
 function render() {
   const isMonth = app.view === 'month';
+  document.documentElement.dataset.theme = app.data.settings.theme;
   // Redrawing replaces buttons, so put the keyboard focus back on the same one afterwards.
   const key = document.activeElement?.dataset?.key;
   $('when').textContent = isMonth ? monthYear(app.month) : app.month.slice(0, 4);
@@ -87,7 +96,7 @@ function render() {
 /* ---------- the hamster ---------- */
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let tick = 0;
-const draw = () => drawScene($('canvas'), { ...scene, tick, still: calm.matches });
+const draw = () => drawScene($('canvas'), { ...scene, theme: document.documentElement.dataset.theme, tick, still: calm.matches });
 
 /* ---------- the clock: follow today, even when left open overnight ---------- */
 let day = today();
@@ -96,6 +105,7 @@ function checkDay() {
   const wasNow = app.month === monthOf(day);
   day = today();
   if (wasNow && app.view === 'month') show(monthOf(day)); else render();
+  askSalary(app);
 }
 
 async function start() {
@@ -118,6 +128,8 @@ async function start() {
   setInterval(() => { if (!document.hidden && !calm.matches) { tick++; draw(); } }, 170);
   setInterval(checkDay, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDay(); draw(); } });
+  requestAnimationFrame(() => window.burrow.ready());
+  if (!data.settings.name) openWelcome(app); else askSalary(app);
   if (notice === 'restored') toast('Your data file was damaged, so the backup copy was opened. Your very last change may be missing.');
   if (notice === 'damaged') toast('Your data file could not be read. It was kept beside the new one.');
 }

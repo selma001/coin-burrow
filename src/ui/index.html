@@ -100,6 +100,10 @@
 <dialog class="card dialog" id="dialog" aria-labelledby="dialogTitle">
   <form id="settingsForm" novalidate>
     <h1 id="dialogTitle">Salary and goal</h1>
+    <div class="row">
+      <div class="field"><label for="name">Your name</label><input class="input" id="name" maxlength="20" autocomplete="off" aria-describedby="settingsError"></div>
+      <div class="field"><div class="label" id="themesLabel">Theme</div><div class="seg" id="themes" role="group" aria-labelledby="themesLabel"><button type="button" class="btn" data-theme="pink">Pink</button><button type="button" class="btn" data-theme="blue">Blue</button></div></div>
+    </div>
     <div class="field"><label for="salary" id="salaryLabel"></label><input class="input" id="salary" inputmode="decimal" autocomplete="off" aria-describedby="settingsError"></div>
     <div class="label">Later months use the same salary until you change it.</div>
     <div class="row">
@@ -115,8 +119,26 @@
       <div class="field"><label for="dadFor">What it’s for</label><input class="input" id="dadFor" maxlength="60" placeholder="Gift" autocomplete="off"></div>
     </div>
     <p class="error" id="settingsError" role="alert" hidden></p>
-    <div class="actions"><button type="submit" class="btn btn-main">Save</button><button type="button" class="btn" id="settingsCancel">Cancel</button></div>
-    <button type="button" class="btn-text" id="csv">Save everything as CSV</button>
+    <div class="actions"><button type="submit" class="btn btn-main">Save</button><button type="button" class="btn" id="settingsCancel">Cancel</button><button type="button" class="btn-text" id="csv">Save everything as CSV</button></div>
+  </form>
+</dialog>
+
+<dialog class="card dialog" id="welcome" aria-labelledby="welcomeTitle">
+  <form id="welcomeForm" novalidate>
+    <h1 id="welcomeTitle">Welcome to Coin Burrow!</h1>
+    <div class="field"><label for="welcomeName">What should the hamster call you?</label><input class="input" id="welcomeName" maxlength="20" placeholder="Your name" autocomplete="off" aria-describedby="welcomeError"><p class="error" id="welcomeError" role="alert" hidden></p></div>
+    <div><div class="label" id="welcomeThemesLabel">Pick your theme</div><div class="looks" id="welcomeThemes" role="group" aria-labelledby="welcomeThemesLabel"></div></div>
+    <div class="label">Your name and your numbers stay on this computer.</div>
+    <div class="actions"><button type="submit" class="btn btn-main">Let’s go</button></div>
+  </form>
+</dialog>
+
+<dialog class="card dialog" id="newMonth" aria-labelledby="newMonthTitle">
+  <form id="newMonthForm" novalidate>
+    <h1 id="newMonthTitle"></h1>
+    <div class="field"><label for="newSalary" id="newSalaryLabel"></label><input class="input" id="newSalary" inputmode="decimal" autocomplete="off" aria-describedby="newSalaryError"><p class="error" id="newSalaryError" role="alert" hidden></p></div>
+    <div class="label" id="newMonthHelp"></div>
+    <div class="actions"><button type="submit" class="btn btn-main">Fill the jar</button><button type="button" class="btn" id="newMonthLater">Not yet</button></div>
   </form>
 </dialog>
 
