@@ -1,0 +1,138 @@
+// Drives the real app in throwaway data folders, and saves pictures to test-output/.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { _electron } from 'playwright-core';
+import electron from 'electron';
+import { emptyData } from '../src/ui/logic.js';
+
+const root = path.resolve(import.meta.dirname, '..'), out = path.join(root, 'test-output');
+fs.mkdirSync(out, { recursive: true });
+const NOW = new Date(2026, 11, 30, 10, 0), DATA = 'coin-burrow-data.json';
+const nb = s => s.replaceAll(' ', '\u00a0');
+
+/* Made-up numbers from the design screens. */
+let n = 0;
+const e = (date, category, amount, note, more = {}) => ({ id: `s${++n}`, kind: 'out', amount, category, note, date, repeats: false, createdAt: 1000 - n, ...more });
+function sample(extra = []) {
+  const d = emptyData();
+  d.settings.goal = 15000;
+  d.salaries = [{ month: '2026-01', amount: 85000 }, { month: '2026-10', amount: 90000 }];
+  d.entries = [...extra,
+    e('2026-12-24', 'gift', 2900, 'Birthday present'), e('2026-12-24', 'bills', 2000, 'Electricity bill'), e('2026-12-24', 'care', 2000, 'Pharmacy'), e('2026-12-24', 'wear', 2000, 'Scarf'),
+    e('2026-12-23', 'fun', 4100, 'Game night'), e('2026-12-22', 'go', 1800, 'Taxi'), e('2026-12-21', 'other', 5000, 'Tutoring', { kind: 'in' }), e('2026-12-20', 'out', 3200, 'Pizza with friends'),
+    e('2026-12-14', 'food', 8400, 'Market'), e('2026-12-01', 'home', 30000, 'Rent', { repeats: true }),
+    e('2026-11-01', 'home', 30000, 'Rent', { repeats: true }), e('2026-11-05', 'phone', 2500, 'Internet', { repeats: true }), e('2026-11-12', 'food', 9000, 'Market'),
+    e('2026-07-01', 'home', 30000, 'Rent', { repeats: true }), e('2026-07-09', 'food', 36000, 'Family lunch')];
+  return d;
+}
+async function open(dir) {
+  const env = { ...process.env, COIN_BURROW_DATA: dir };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const app = await _electron.launch({ executablePath: process.env.COIN_BURROW_EXE || electron, args: process.env.COIN_BURROW_EXE ? [] : [root], env });
+  const page = await app.firstWindow(), problems = [];
+  page.on('console', m => m.type() === 'error' && problems.push(m.text()));
+  page.on('pageerror', x => problems.push(String(x)));
+  await page.clock.setFixedTime(NOW);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#hero').textContent);
+  const size = async (w, h = 820) => { await app.evaluate(({ BrowserWindow }, s) => { const b = BrowserWindow.getAllWindows()[0]; b.setMinimumSize(1, 1); b.setContentSize(...s); }, [w, h]); await page.waitForFunction(x => Math.abs(innerWidth - x) < 3, w); };
+  const text = id => page.locator('#' + id).innerText();
+  const shot = async name => { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(250); await page.screenshot({ path: path.join(out, name + '.png'), fullPage: true, scale: 'css' }); };
+  const fits = async what => assert.deepEqual(await page.evaluate(() => {
+    const bad = [];
+    if (document.documentElement.scrollWidth > innerWidth) bad.push('page scrolls sideways');
+    for (const el of document.querySelectorAll('header *, main *, .say *, .totals *, dialog[open] *')) {
+      const r = el.getBoundingClientRect();
+      if (r.width && !el.closest('.sr, thead') && (r.right > document.documentElement.clientWidth + 1 || r.left < -1)) bad.push(`${el.tagName}#${el.id}.${el.className} ${el.textContent.slice(0, 30)}`);
+    }
+    return bad;
+  }), [], what);
+  return { app, page, size, text, shot, fits, close: async () => { assert.deepEqual(problems, []); await app.close(); } };
+}
+const folder = (name, data) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), `burrow-${name}-`)); if (data) fs.writeFileSync(path.join(d, DATA), JSON.stringify(data)); return d; };
+const saved = dir => JSON.parse(fs.readFileSync(path.join(dir, DATA), 'utf8'));
+
+const checks = {
+  async 'first run, salary, gifts, reopening'(dir) {
+    let w = await open(dir), { page } = w;
+    await w.size(1280); assert.equal(await w.text('hero'), 'Hello!'); await w.shot('first-run');
+    await page.click('#salaryButton');
+    await page.fill('#salary', '90 000'); await page.fill('#goal', '15.000'); await page.fill('#momGift', 'x'); await page.keyboard.press('Enter');
+    assert.equal(await w.text('settingsError'), 'Use numbers only, like 85000.');
+    await page.fill('#momGift', '6000'); await page.fill('#dadGift', '4000'); await page.fill('#momFor', 'Example reason'); await w.shot('settings');
+    await page.keyboard.press('Enter');
+    assert.equal(await w.text('hero'), nb('90 000 DA'));
+    assert.equal((await w.text('giftLine')).replaceAll('\u00a0', ' '), '10 000 DA still to give in December.');
+    await page.click('[data-key=gift-mom]');
+    assert.equal(await w.text('hero'), nb('84 000 DA')); assert.match(await w.text('toastText'), /^Gave Mom/);
+    await page.click('#undo'); assert.equal(await w.text('hero'), nb('90 000 DA'));
+    await page.fill('[data-key=gift-amount-mom]', '7 500'); await page.keyboard.press('Enter');
+    await page.click('[data-key=gift-dad]'); await w.shot('gifts');
+    assert.equal(await w.text('hero'), nb('78 500 DA')); assert.equal(await w.text('giftLine'), 'Both looked after in December.');
+    await page.fill('#amount', 'abc'); await page.click('#save'); assert.ok(await page.isVisible('#amountError'));
+    await page.fill('#amount', '1200,50'); await page.fill('#note', '<img src=x onerror=alert(1)>'); await page.click('#save');
+    assert.ok((await w.text('rows')).includes('<img src=x')); assert.equal(await page.locator('#rows img[src=x]').count(), 0);
+    await w.close();
+    assert.equal(saved(dir).entries.length, 3);
+    w = await open(dir); assert.equal(await w.text('hero'), nb('77 299,5 DA')); await w.close();
+  },
+  async 'month: list, filter, edit, delete, repeats'(dir) {
+    const w = await open(dir), { page } = w;
+    await w.size(1280); await w.shot('month');
+    assert.equal(await w.text('hero'), nb('38 600 DA')); assert.equal((await w.text('line')).replaceAll('\u00a0', ' '), '11 800 DA a day until the 31st, and your savings stay safe.');
+    assert.equal((await w.text('compare')).replaceAll('\u00a0', ' '), '14 900 DA more than at this point in November.');
+    const rows = () => page.locator('#rows tr').count();
+    await page.click('[data-key=bar-food]'); assert.equal(await rows(), 1); assert.equal(await page.evaluate(() => document.activeElement.dataset.key), 'bar-food');
+    await page.click('[data-key=bar-food]'); assert.equal(await rows(), 10);
+    await page.fill('#search', 'taxi'); assert.equal(await rows(), 1); await page.fill('#search', '');
+    await page.click('#bring'); assert.equal(await rows(), 11); assert.ok(!await page.isVisible('#bring')); await page.click('#undo'); assert.equal(await rows(), 10);
+    await page.click('#rows tr:nth-child(6) .btn-text'); assert.equal(await page.inputValue('#amount'), nb('1 800')); await w.shot('editing');
+    await page.click('#remove'); assert.equal(await rows(), 9); await page.click('#undo'); assert.equal(await rows(), 10);
+    await page.click('#rows tr:nth-child(6) .btn-text'); await page.fill('#amount', '2000'); await page.click('#save'); assert.equal(await w.text('hero'), nb('38 400 DA'));
+    await page.click('#undo'); assert.equal(await w.text('hero'), nb('38 600 DA'));
+    await page.click('#next'); assert.equal(await w.text('when'), 'January 2027');
+    await w.close();
+  },
+  async 'overspent and default window'(dir) {
+    const w = await open(dir);
+    assert.deepEqual(await w.app.evaluate(({ BrowserWindow, screen }) => { const b = BrowserWindow.getAllWindows()[0], room = screen.getPrimaryDisplay().workAreaSize; return [b.getSize()[0] === Math.min(1080, room.width), b.getSize()[1] === Math.min(820, room.height), ...b.getMinimumSize()]; }), [true, true, 380, 480]);
+    await w.fits('default size'); await w.page.screenshot({ path: path.join(out, 'default-window.png'), scale: 'css' });
+    await w.size(1280); assert.equal(await w.text('hero'), nb('13 400 DA')); await w.shot('overspent');
+    // Offline: the app can't reach the internet even if something asks it to.
+    assert.equal(await w.app.evaluate(({ session }) => session.defaultSession.fetch('https://example.com').then(() => 'online', () => 'blocked')), 'blocked');
+    await w.close();
+  },
+  async 'year, narrow window and keyboard'(dir) {
+    const w = await open(dir), { page } = w;
+    await w.size(1280); await page.click('#viewYear'); await w.shot('year');
+    assert.equal(await w.text('line').then(s => s.replaceAll('\u00a0', ' ')), 'July was the hungriest month, with 66 000 DA spent.');
+    for (const width of [390, 610, 900]) { await w.size(width); await w.fits(`year ${width}`); }
+    await w.size(390); await w.shot('year-narrow');
+    await page.click('[data-key="month-2026-12"]'); assert.equal(await w.text('when'), 'December 2026');
+    await w.shot('month-narrow'); await w.fits('month 390');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#rows .what')].every(x => x.clientWidth > 130)), 'names are squeezed');
+    await page.click('#settings'); await w.fits('settings 390'); await page.screenshot({ path: path.join(out, 'settings-narrow.png'), scale: 'css' }); await page.keyboard.press('Escape');
+    for (const width of [610, 760, 900]) { await w.size(width); await w.fits(`month ${width}`); }
+    await page.screenshot({ path: path.join(out, 'month-900.png'), scale: 'css' });
+    // Every control is reachable with Tab and shows the focus ring.
+    await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+    const want = await page.evaluate(() => [...document.querySelectorAll('button, input')].filter(x => x.checkVisibility()).length), seen = new Set();
+    for (let i = 0; i < want + 25; i++) {
+      await page.keyboard.press('Tab');
+      const r = await page.evaluate(() => { const a = document.activeElement; if (a === document.body) return null; a.dataset.seen ??= String(Math.random()); return [a.dataset.seen, getComputedStyle(a).outlineStyle, a.id || a.dataset.key || a.dataset.cat]; });
+      if (r) { assert.equal(r[1], 'solid', `no focus ring on ${r[2]}`); seen.add(r[0]); }
+    }
+    assert.equal(seen.size, want);
+    await w.close();
+  },
+};
+const data = [null, sample(), sample([e('2026-12-28', 'wear', 52000, 'Winter coat and boots')]), sample()];
+const results = await Promise.allSettled(Object.entries(checks).map(async ([name, run], i) => {
+  const dir = folder(i, data[i]);
+  await run(dir);
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}));
+results.forEach((r, i) => console.log(r.status === 'fulfilled' ? 'ok  ' : 'FAIL', Object.keys(checks)[i], r.reason?.stack?.slice(0, 900) ?? ''));
+process.exit(results.some(r => r.status === 'rejected') ? 1 : 0);
