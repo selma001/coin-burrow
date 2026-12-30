@@ -1,0 +1,97 @@
+/* Layout for the app's screens. Colours, type and components come from kit.css. */
+[hidden]{display:none!important}
+body{overflow-x:clip}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.soft{color:var(--ink-soft)}
+.label{font-size:var(--t-small);color:var(--ink-soft)}
+.row{display:flex;flex-wrap:wrap;gap:14px}.row .field{flex:1 1 150px}.row .error{flex:1 1 100%}
+.head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.input::placeholder{color:#757575;opacity:1}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:var(--max);margin:auto;padding:12px 24px}
+.brand{margin-right:auto;font-size:var(--t-total)}
+.nav{display:flex;align-items:center;gap:6px}
+#when{min-width:170px;text-align:center;font-size:var(--t-month)}
+
+/* --edge is the page's side padding; --room is how wide the text may be before it meets the hamster. */
+.say{--edge:max(24px,calc((100vw - var(--max)) / 2 + 24px));--room:calc(50vw - var(--edge));position:relative;height:100%;max-width:var(--max);margin:auto;padding:0 24px 48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.say .hero{margin:2px 0 8px;font-size:min(var(--t-hero),calc(var(--room) / (var(--chars,9) * .42)));line-height:78px;white-space:nowrap}
+#line{max-width:min(540px,var(--room));margin-bottom:14px;font-size:22px;color:var(--on-wall-soft)}
+.say .btn{color:var(--ink)}
+.band{background:var(--sun);border-bottom:4px solid var(--ink)}
+.band .totals{background:none;max-width:var(--max);margin:auto;border:0}
+
+main{display:flex;flex-direction:column;gap:28px;max-width:var(--max);margin:auto;padding:28px 24px 56px}
+.pair{display:flex;flex-wrap:wrap;gap:28px}
+#form{flex:1 1 420px;display:flex;flex-direction:column;gap:16px}
+.where{display:flex;flex-direction:column;gap:18px}.pair .where{flex:1.15 1 440px}
+#compare{margin-top:4px}
+#whatFor .label{margin-bottom:4px}
+
+/* The date reads "30 Dec 2026" at rest and becomes the normal date field while you use it. */
+.date{position:relative}
+.date span{position:absolute;inset:0;display:flex;align-items:center;padding:0 15px;pointer-events:none}
+.date:not(:focus-within) input::-webkit-datetime-edit,.date:not(:focus-within):not(:hover) input::-webkit-calendar-picker-indicator{opacity:0}
+.date:focus-within span{display:none}
+.date:focus-within input{outline:3px solid var(--focus);outline-offset:4px}
+
+.bars{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.bars.few{justify-content:flex-start}
+button.bar{width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+button.bar:hover{background:var(--hover);box-shadow:0 0 0 5px var(--hover)}
+button.bar[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 5px var(--sun)}
+.bar>span{flex:1}.bar .words{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 0;text-align:center;color:var(--ink-soft)}
+.empty div{display:flex;gap:14px;opacity:.45}.empty img{width:60px;height:60px;image-rendering:pixelated}.empty p{max-width:340px}
+
+.gift{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 8px;border-bottom:3px dotted var(--rule)}
+.gift:last-child{border-bottom:0;padding-bottom:0}
+.gift img{width:36px;height:36px;image-rendering:pixelated}
+.gift .who{flex:1 1 200px;overflow-wrap:anywhere}
+.gift .give{display:flex;align-items:center;gap:10px}.gift .input{width:150px}
+.gift .error{flex:1 1 100%;text-align:right}
+
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tools .input{width:220px}
+.list{margin-top:14px}
+@media (min-width:601px){.list th:nth-child(1){width:38%}.list th:nth-child(2){width:22%}.list th:nth-child(3),.list th:nth-child(4){width:14%}.list th:nth-child(5){width:12%}}
+.list tbody th{overflow-wrap:anywhere}
+.what .sub{display:none}.what .tag{margin-left:8px;white-space:nowrap}
+.none{padding:16px 8px 0}
+
+.legend{display:flex;gap:20px}.legend span{display:inline-flex;align-items:center;gap:8px}.legend i{width:14px;height:14px}
+i.in{background:var(--income)}i.out{background:var(--spent)}
+.columns{display:flex;gap:4px;margin-top:18px}
+.columns button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border:0;background:none;font-size:19px;cursor:pointer}
+.columns button:hover{background:var(--hover)}.columns button.now{background:var(--sun)}
+.columns span{display:flex;align-items:flex-end;gap:4%;width:76%;height:250px;border-bottom:3px solid var(--ink)}
+.columns i{width:48%}.columns b{font-weight:400}
+
+.dialog{margin:auto;padding:26px;max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);box-shadow:0 -4px var(--sun),0 4px var(--sun),-4px 0 var(--sun),4px 0 var(--sun)}
+.dialog form{display:flex;flex-direction:column;gap:16px}
+.dialog h1{font-size:var(--t-total);line-height:1.1}
+.dialog .row{flex-wrap:nowrap}.dialog .row .field{flex:1 1 0}
+.dialog .btn-text{align-self:flex-start;padding:0 3px}
+
+.toasts{position:fixed;inset:auto 0 18px;z-index:2;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.toast{pointer-events:auto;overflow-wrap:anywhere}.toast .btn{flex:none}
+
+@media (max-width:600px){
+  .scene{height:440px}
+  .say{--room:calc(100vw - 48px);justify-content:flex-start;padding-top:20px}
+  .totals>div{flex:1 1 100%}
+  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tools,.tools .input{width:100%}
+  .columns{gap:0}.columns b{display:none}.columns span{height:180px}
+  .list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* Name on the left; amount with Edit under it on the right. */
+  .list,.list tbody{display:block}
+  .list tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:9px 0;border-bottom:3px dotted var(--rule)}
+  .list tbody tr:last-child{border-bottom:0}
+  .list tbody th,.list tbody td{padding:0 4px;border:0}
+  .list tbody th{grid-row:1/3}
+  .list .cell-cat,.list .cell-date{display:none}
+  .what{gap:10px}.what .sub{display:block;font-size:var(--t-small);color:var(--ink-soft)}
+  .gift .give{width:100%}.gift .give .input{flex:1}.gift .error{text-align:left}
+}

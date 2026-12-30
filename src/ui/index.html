@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coin Burrow</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Coin Burrow</div>
+  <div class="nav">
+    <button type="button" class="btn" id="prev">&lt;</button>
+    <div id="when" aria-live="polite"></div>
+    <button type="button" class="btn" id="next">&gt;</button>
+  </div>
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" class="btn" id="viewMonth">Month</button>
+    <button type="button" class="btn" id="viewYear">Year</button>
+  </div>
+  <button type="button" class="btn" id="settings">Settings</button>
+</header>
+
+<section class="scene" aria-label="What is left">
+  <canvas id="canvas" role="img"></canvas>
+  <div class="say">
+    <div id="caption"></div>
+    <h1 class="hero" id="hero"></h1>
+    <div id="line"></div>
+    <button type="button" class="btn btn-main" id="salaryButton"></button>
+  </div>
+</section>
+<section class="band" aria-label="Totals"><div class="totals" id="totals"></div></section>
+
+<main id="monthView" hidden>
+  <div class="pair">
+    <form class="card" id="form" novalidate>
+      <div class="head">
+        <h2 id="formTitle"></h2>
+        <div class="seg" role="group" aria-label="Kind">
+          <button type="button" class="btn" id="kindOut">Spent</button>
+          <button type="button" class="btn" id="kindIn">Received</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="amount" id="amountLabel"></label><input class="input" id="amount" placeholder="0" inputmode="decimal" autocomplete="off" aria-describedby="amountError"></div>
+        <div class="field"><label for="date">Date</label><div class="date"><input class="input" id="date" type="date" min="1900-01-01" max="9999-12-31" aria-describedby="dateError"><span id="dateText" aria-hidden="true"></span></div></div>
+        <p class="error" id="amountError" role="alert" hidden></p>
+        <p class="error" id="dateError" role="alert" hidden></p>
+      </div>
+      <div id="whatFor">
+        <div class="label" id="catsLabel">What for</div>
+        <div class="cats" id="cats" role="group" aria-labelledby="catsLabel"></div>
+      </div>
+      <div class="field"><label for="note">Note (optional)</label><input class="input" id="note" maxlength="200" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="repeats">Repeats every month</label>
+      <div class="actions">
+        <button type="submit" class="btn btn-main" id="save"></button>
+        <button type="button" class="btn" id="cancel" hidden>Cancel</button>
+        <button type="button" class="btn" id="remove" hidden>Delete</button>
+      </div>
+    </form>
+    <section class="card where">
+      <div><h2>Where it went</h2><div class="soft" id="compare" hidden></div></div>
+      <div class="bars" id="bars"></div>
+    </section>
+  </div>
+  <section class="card" id="giftCard" hidden>
+    <h2>For Mom and Dad</h2>
+    <div class="soft" id="giftLine"></div>
+    <div id="gifts"></div>
+  </section>
+  <section class="card" id="listCard">
+    <div class="head">
+      <h2>This month’s list</h2>
+      <div class="tools">
+        <button type="button" class="btn btn-main" id="bring" hidden></button>
+        <input class="input" id="search" type="search" placeholder="Search" aria-label="Search this month’s list">
+      </div>
+    </div>
+    <table class="list" id="list">
+      <thead><tr><th scope="col">What</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col" class="num">Amount</th><th scope="col"><span class="sr">Edit</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="soft none" id="noRows" hidden></p>
+  </section>
+</main>
+
+<main id="yearView" hidden>
+  <section class="card">
+    <div class="head"><h2 id="yearTitle"></h2><div class="legend"><span><i class="in"></i>Came in</span><span><i class="out"></i>Spent</span></div></div>
+    <div class="columns" id="columns"></div>
+  </section>
+  <section class="card where"><h2>Where the year went</h2><div class="bars" id="yearBars"></div></section>
+</main>
+
+<dialog class="card dialog" id="dialog" aria-labelledby="dialogTitle">
+  <form id="settingsForm" novalidate>
+    <h1 id="dialogTitle">Salary and goal</h1>
+    <div class="field"><label for="salary" id="salaryLabel"></label><input class="input" id="salary" inputmode="decimal" autocomplete="off" aria-describedby="settingsError"></div>
+    <div class="label">Later months use the same salary until you change it.</div>
+    <div class="row">
+      <div class="field"><label for="goal">Save each month</label><input class="input" id="goal" inputmode="decimal" autocomplete="off" aria-describedby="settingsError"></div>
+      <div class="field"><label for="currency">Currency</label><input class="input" id="currency" maxlength="8" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="momGift">For Mom each month</label><input class="input" id="momGift" inputmode="decimal" autocomplete="off" aria-describedby="settingsError"></div>
+      <div class="field"><label for="momFor">What it’s for</label><input class="input" id="momFor" maxlength="60" placeholder="Gift" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="dadGift">For Dad each month</label><input class="input" id="dadGift" inputmode="decimal" autocomplete="off" aria-describedby="settingsError"></div>
+      <div class="field"><label for="dadFor">What it’s for</label><input class="input" id="dadFor" maxlength="60" placeholder="Gift" autocomplete="off"></div>
+    </div>
+    <p class="error" id="settingsError" role="alert" hidden></p>
+    <div class="actions"><button type="submit" class="btn btn-main">Save</button><button type="button" class="btn" id="settingsCancel">Cancel</button></div>
+    <button type="button" class="btn-text" id="csv">Save everything as CSV</button>
+  </form>
+</dialog>
+
+<div class="toasts" role="status"><div class="toast" id="toast" hidden><span id="toastText"></span><button type="button" class="btn" id="undo">Undo</button></div></div>
+</body>
+</html>
