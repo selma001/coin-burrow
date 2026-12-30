@@ -1,10 +1,15 @@
-// Settings dialog: salary, goal, currency, monthly money for Mom and Dad, and the CSV export.
+// Settings dialog: name, theme, salary, goal, currency, monthly money for Mom and Dad, and the CSV export.
 import * as L from './logic.js';
 import { $, setError } from './dom.js';
 
-let app;
+let app, theme;
 const AMOUNTS = ['goal', 'momGift', 'dadGift'], TEXTS = ['momFor', 'dadFor'];
-const clearError = () => setError('', $('settingsError'), $('salary'), ...AMOUNTS.map($));
+function pickTheme(t) {
+  theme = t;
+  for (const b of $('themes').children) b.setAttribute('aria-pressed', b.dataset.theme === t);
+  app.setTheme(t);
+}
+const clearError = () => setError('', $('settingsError'), $('name'), $('salary'), ...AMOUNTS.map($));
 
 export function openSettings() {
   const salary = L.salaryFor(app.data, app.month), s = app.data.settings;
@@ -13,6 +18,8 @@ export function openSettings() {
   for (const id of AMOUNTS) $(id).value = s[id] ? L.formatNumber(s[id]) : '';
   for (const id of TEXTS) $(id).value = s[id];
   $('currency').value = s.currency;
+  $('name').value = s.name;
+  pickTheme(s.theme);
   clearError();
   $('dialog').showModal();
   $('salary').focus();
@@ -21,6 +28,7 @@ export function openSettings() {
 function submit(ev) {
   ev.preventDefault();
   clearError();
+  if (!$('name').value.trim()) { setError('Type your name.', $('settingsError'), $('name')); $('name').focus(); return; }
   const read = id => ($(id).value.trim() ? L.parseAmount($(id).value) : 0);
   const old = L.salaryFor(app.data, app.month), blankSalary = !$('salary').value.trim();
   const values = Object.fromEntries(['salary', ...AMOUNTS].map(id => [id, read(id)]));
@@ -34,6 +42,8 @@ function submit(ev) {
     if (!blankSalary && values.salary !== old?.amount) L.setSalary(d, app.month, values.salary);
     for (const id of AMOUNTS) d.settings[id] = values[id];
     for (const id of TEXTS) d.settings[id] = $(id).value.trim();
+    d.settings.name = $('name').value.trim();
+    d.settings.theme = theme;
     d.settings.currency = $('currency').value.trim() || 'DA';
   });
   $('dialog').close();
@@ -43,6 +53,9 @@ export function initSettings(shared) {
   app = shared;
   $('settingsForm').onsubmit = submit;
   $('settingsForm').oninput = clearError;
+  for (const b of $('themes').children) b.onclick = () => pickTheme(b.dataset.theme);
+  // Leaving without saving also undoes the theme preview.
+  $('dialog').onclose = () => app.setTheme(app.data.settings.theme);
   $('settingsCancel').onclick = () => $('dialog').close();
   $('csv').onclick = async () => {
     try { if (await window.burrow.exportCSV(L.toCSV(app.data))) { $('dialog').close(); app.toast('Saved everything as CSV'); } }

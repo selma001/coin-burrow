@@ -6,7 +6,7 @@ let app;
 export const initYear = shared => { app = shared; };
 
 export function renderYear() {
-  const year = app.month.slice(0, 4), y = L.yearSums(app.data, year, app.today()), now = L.monthOf(app.today());
+  const year = app.month.slice(0, 4), y = L.yearSums(app.data, year, app.today()), now = L.monthOf(app.today()), you = app.data.settings.name;
   const money = n => L.formatMoney(n, app.data.settings.currency);
   const tallest = Math.max(1, ...y.months.flatMap(m => [m.cameIn, m.spent]));
   const column = (kind, amount) => h('i', { class: kind, style: { height: `${(amount / tallest) * 100}%` } });
@@ -21,7 +21,7 @@ export function renderYear() {
   $('yearBars').replaceChildren(...(groups.length ? bars(groups, money) : [nothingYet(`Nothing spent in ${year}.`)]));
   return {
     entries: y.entries, cameIn: y.cameIn, left: y.kept, button: null,
-    caption: `${y.kept < 0 ? 'Overspent' : 'Kept'} in ${year}`, hero: money(Math.abs(y.kept)),
+    caption: `${you ? `${y.kept < 0 ? 'Careful' : 'Hi'} ${you}! ` : ''}${y.kept < 0 ? 'Overspent' : 'Kept'} in ${year}`, hero: money(Math.abs(y.kept)),
     line: y.hungriest ? `${L.monthName(y.hungriest.month)} was the hungriest month, with ${money(y.hungriest.spent)} spent.` : `Nothing spent in ${year}.`,
     totals: [['Came in', money(y.cameIn)], ['Spent', money(y.spent)], ['Spent per month', money(y.perMonth)]],
   };

@@ -1,7 +1,7 @@
 // Keeps everything in one local JSON file, with one backup copy beside it.
 import fs from 'node:fs';
 import path from 'node:path';
-import { CATEGORY_NAMES, emptyData, isDay } from './ui/logic.js';
+import { CATEGORY_NAMES, THEMES, emptyData, isDay } from './ui/logic.js';
 
 const FILE = 'coin-burrow-data.json';
 const amount = n => typeof n === 'number' && Number.isFinite(n) && n >= 0;
@@ -10,7 +10,8 @@ const text = s => typeof s === 'string';
 export function isValid(d) {
   return !!d && d.version === 1 && !!d.settings && amount(d.settings.goal) && text(d.settings.currency)
     && [d.settings.momGift, d.settings.dadGift].every(n => n === undefined || amount(n))
-    && [d.settings.momFor, d.settings.dadFor].every(s => s === undefined || text(s))
+    && (d.settings.theme === undefined || THEMES.includes(d.settings.theme))
+    && [d.settings.name, d.settings.momFor, d.settings.dadFor].every(s => s === undefined || text(s))
     && Array.isArray(d.salaries) && d.salaries.every(s => s && /^\d{4}-(0[1-9]|1[0-2])$/.test(s.month) && amount(s.amount))
     && Array.isArray(d.entries) && d.entries.every(e => e && text(e.id) && (e.kind === 'out' || e.kind === 'in') && amount(e.amount)
       && text(e.note) && text(e.date) && isDay(e.date) && typeof e.repeats === 'boolean' && typeof e.createdAt === 'number'

@@ -22,7 +22,10 @@ function openWindow() {
     // Spellcheck is off because it would download dictionaries.
     webPreferences: { preload: path.join(here, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
-  win.once('ready-to-show', () => win.show());
+  // Shown once the page has drawn itself, so the blue theme never flashes pink. The timer is a safety net.
+  const reveal = () => { if (win && !win.isVisible()) win.show(); };
+  ipcMain.once('ready', reveal);
+  setTimeout(reveal, 4000);
   win.on('closed', () => { win = null; });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());

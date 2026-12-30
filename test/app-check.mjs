@@ -17,8 +17,8 @@ let n = 0;
 const e = (date, category, amount, note, more = {}) => ({ id: `s${++n}`, kind: 'out', amount, category, note, date, repeats: false, createdAt: 1000 - n, ...more });
 function sample(extra = []) {
   const d = emptyData();
-  d.settings.goal = 15000;
-  d.salaries = [{ month: '2026-01', amount: 85000 }, { month: '2026-10', amount: 90000 }];
+  Object.assign(d.settings, { goal: 15000, name: 'Sam' });
+  d.salaries = [{ month: '2026-01', amount: 85000 }, { month: '2026-10', amount: 90000 }, { month: '2026-12', amount: 90000 }];
   d.entries = [...extra,
     e('2026-12-24', 'gift', 2900, 'Birthday present'), e('2026-12-24', 'bills', 2000, 'Electricity bill'), e('2026-12-24', 'care', 2000, 'Pharmacy'), e('2026-12-24', 'wear', 2000, 'Scarf'),
     e('2026-12-23', 'fun', 4100, 'Game night'), e('2026-12-22', 'go', 1800, 'Taxi'), e('2026-12-21', 'other', 5000, 'Tutoring', { kind: 'in' }), e('2026-12-20', 'out', 3200, 'Pizza with friends'),
@@ -27,14 +27,14 @@ function sample(extra = []) {
     e('2026-07-01', 'home', 30000, 'Rent', { repeats: true }), e('2026-07-09', 'food', 36000, 'Family lunch')];
   return d;
 }
-async function open(dir) {
+async function open(dir, now = NOW) {
   const env = { ...process.env, COIN_BURROW_DATA: dir };
   delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({ executablePath: process.env.COIN_BURROW_EXE || electron, args: process.env.COIN_BURROW_EXE ? [] : [root], env });
   const page = await app.firstWindow(), problems = [];
   page.on('console', m => m.type() === 'error' && problems.push(m.text()));
   page.on('pageerror', x => problems.push(String(x)));
-  await page.clock.setFixedTime(NOW);
+  await page.clock.setFixedTime(now);
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#hero').textContent);
   const size = async (w, h = 820) => { await app.evaluate(({ BrowserWindow }, s) => { const b = BrowserWindow.getAllWindows()[0]; b.setMinimumSize(1, 1); b.setContentSize(...s); }, [w, h]); await page.waitForFunction(x => Math.abs(innerWidth - x) < 3, w); };
@@ -57,11 +57,21 @@ const saved = dir => JSON.parse(fs.readFileSync(path.join(dir, DATA), 'utf8'));
 const checks = {
   async 'first run, salary, gifts, reopening'(dir) {
     let w = await open(dir), { page } = w;
-    await w.size(1280); assert.equal(await w.text('hero'), 'Hello!'); await w.shot('first-run');
+    await w.size(1280);
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.click('#welcomeForm .btn-main');
+    assert.equal(await w.text('welcomeError'), 'Type your name so the hamster knows you.');
+    await page.click('#welcomeThemes [data-theme=blue]'); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'blue');
+    await page.fill('#welcomeName', ' Alex '); await page.screenshot({ path: path.join(out, 'welcome.png'), scale: 'css' });
+    await page.keyboard.press('Enter');
+    assert.equal(await w.text('hero'), 'Hello, Alex!'); await w.shot('first-run-blue');
+    await page.click('#settings'); await page.click('#themes [data-theme=pink]'); await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'blue', null, { timeout: 3000 });
+    await page.click('#settings'); await page.click('#themes [data-theme=pink]'); await page.click('#settingsForm .btn-main');
+    await w.shot('first-run');
     await page.click('#salaryButton');
     await page.fill('#salary', '90 000'); await page.fill('#goal', '15.000'); await page.fill('#momGift', 'x'); await page.keyboard.press('Enter');
     assert.equal(await w.text('settingsError'), 'Use numbers only, like 85000.');
-    await page.fill('#momGift', '6000'); await page.fill('#dadGift', '4000'); await page.fill('#momFor', 'Example reason'); await w.shot('settings');
+    await page.fill('#name', 'Sam'); await page.fill('#momGift', '6000'); await page.fill('#dadGift', '4000'); await page.fill('#momFor', 'Example reason'); await w.shot('settings');
     await page.keyboard.press('Enter');
     assert.equal(await w.text('hero'), nb('90 000 DA'));
     assert.equal((await w.text('giftLine')).replaceAll('\u00a0', ' '), '10 000 DA still to give in December.');
@@ -76,7 +86,17 @@ const checks = {
     assert.ok((await w.text('rows')).includes('<img src=x')); assert.equal(await page.locator('#rows img[src=x]').count(), 0);
     await w.close();
     assert.equal(saved(dir).entries.length, 3);
-    w = await open(dir); assert.equal(await w.text('hero'), nb('77 299,5 DA')); await w.close();
+    w = await open(dir); assert.equal(await w.text('hero'), nb('77 299,5 DA')); assert.equal(await w.text('caption'), 'Hi Sam! Left in December'); assert.ok(!await w.page.isVisible('#welcome, #newMonth')); await w.close();
+    // A new month asks for the salary, keeps asking after "Not yet", and leaves December alone.
+    const january = new Date(2027, 0, 5, 10, 0);
+    w = await open(dir, january); assert.ok(await w.page.isVisible('#newMonth')); assert.equal(await w.page.inputValue('#newSalary'), nb('90 000'));
+    await w.page.click('#newMonthLater'); assert.equal(await w.text('hero'), nb('90 000 DA')); await w.close();
+    w = await open(dir, january); await w.fits('new month'); await w.page.screenshot({ path: path.join(out, 'new-month.png'), scale: 'css' });
+    await w.page.fill('#newSalary', 'x'); await w.page.keyboard.press('Enter'); assert.ok(await w.page.isVisible('#newSalaryError'));
+    await w.page.fill('#newSalary', '95 000'); await w.page.keyboard.press('Enter'); assert.equal(await w.text('hero'), nb('95 000 DA'));
+    await w.page.click('#prev'); assert.equal(await w.text('hero'), nb('77 299,5 DA')); await w.close();
+    assert.deepEqual(saved(dir).salaries, [{ month: '2026-12', amount: 90000 }, { month: '2027-01', amount: 95000 }]);
+    w = await open(dir, january); assert.ok(!await w.page.isVisible('#newMonth')); await w.close();
   },
   async 'month: list, filter, edit, delete, repeats'(dir) {
     const w = await open(dir), { page } = w;
@@ -99,7 +119,7 @@ const checks = {
     const w = await open(dir);
     assert.deepEqual(await w.app.evaluate(({ BrowserWindow, screen }) => { const b = BrowserWindow.getAllWindows()[0], room = screen.getPrimaryDisplay().workAreaSize; return [b.getSize()[0] === Math.min(1080, room.width), b.getSize()[1] === Math.min(820, room.height), ...b.getMinimumSize()]; }), [true, true, 380, 480]);
     await w.fits('default size'); await w.page.screenshot({ path: path.join(out, 'default-window.png'), scale: 'css' });
-    await w.size(1280); assert.equal(await w.text('hero'), nb('13 400 DA')); await w.shot('overspent');
+    await w.size(1280); assert.equal(await w.text('hero'), nb('13 400 DA')); assert.equal(await w.text('caption'), 'Careful Sam! Overspent in December'); await w.shot('overspent');
     // Offline: the app can't reach the internet even if something asks it to.
     assert.equal(await w.app.evaluate(({ session }) => session.defaultSession.fetch('https://example.com').then(() => 'online', () => 'blocked')), 'blocked');
     await w.close();
@@ -114,8 +134,13 @@ const checks = {
     await w.shot('month-narrow'); await w.fits('month 390');
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('#rows .what')].every(x => x.clientWidth > 130)), 'names are squeezed');
     await page.click('#settings'); await w.fits('settings 390'); await page.screenshot({ path: path.join(out, 'settings-narrow.png'), scale: 'css' }); await page.keyboard.press('Escape');
+    // Longest name on the narrowest window: the text must end above the hamster.
+    await page.click('#settings'); await page.fill('#name', 'Wwwwwwwww Wwwwwwwwww'); await page.click('#themes [data-theme=blue]'); await page.click('#settingsForm .btn-main');
+    await w.size(380); await w.fits('long name'); await w.shot('blue-narrow');
+    assert.ok(await page.evaluate(() => document.querySelector('.scene').getBoundingClientRect().bottom - document.querySelector('#salaryButton').getBoundingClientRect().bottom > 165), 'text sits on the hamster');
     for (const width of [610, 760, 900]) { await w.size(width); await w.fits(`month ${width}`); }
-    await page.screenshot({ path: path.join(out, 'month-900.png'), scale: 'css' });
+    await page.click('#settings'); await page.fill('#name', 'Sam'); await page.click('#settingsForm .btn-main');
+    await w.size(1280); await w.shot('month-blue');
     // Every control is reachable with Tab and shows the focus ring.
     await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
     const want = await page.evaluate(() => [...document.querySelectorAll('button, input')].filter(x => x.checkVisibility()).length), seen = new Set();

@@ -8,9 +8,10 @@ export const PARENTS = [
   { id: 'mom', name: 'Mom', setting: 'momGift', purpose: 'momFor' },
   { id: 'dad', name: 'Dad', setting: 'dadGift', purpose: 'dadFor' },
 ];
+export const THEMES = ['pink', 'blue'];
 export const emptyData = () => ({
   version: 1,
-  settings: { goal: 0, currency: 'DA', momGift: 0, dadGift: 0, momFor: '', dadFor: '' },
+  settings: { name: '', theme: 'pink', goal: 0, currency: 'DA', momGift: 0, dadGift: 0, momFor: '', dadFor: '' },
   salaries: [],
   entries: [],
 });
@@ -85,6 +86,11 @@ export function salaryFor(data, month) {
   let best = null;
   for (const s of data.salaries) if (s.month <= month && (!best || s.month > best.month)) best = s;
   return best;
+}
+/** Last known salary when this month's hasn't been confirmed yet, or null when there is nothing to ask. */
+export function salaryToConfirm(data, today) {
+  const last = salaryFor(data, monthOf(today));
+  return last && last.month !== monthOf(today) ? last : null;
 }
 export function setSalary(data, month, amount) {
   data.salaries = data.salaries.filter(s => s.month !== month);

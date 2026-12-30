@@ -2,9 +2,37 @@
 
 A cute pixel art desktop app for tracking a monthly salary and where it goes. A hamster guards a coin jar that shows how much is left.
 
-![Coin Burrow month screen](design/screenshots/month.png)
+| Pink | Blue |
+|---|---|
+| ![Coin Burrow in pink](docs/pink.png) | ![Coin Burrow in blue](docs/blue.png) |
 
-- Salary that carries forward, a savings goal, and how much you can spend per day
+## Install it
+
+You need a Windows 10 or 11 computer. It's free, and there is no account to make.
+
+1. **[Download Coin Burrow](https://github.com/selma001/coin-burrow/releases/latest/download/Coin-Burrow-Setup.exe)** (about 120 MB). If your browser warns you about the file, choose **Keep**.
+2. Open `Coin-Burrow-Setup.exe` from your Downloads folder.
+3. Windows may say **"Windows protected your PC"**. This appears because the app isn't signed with a paid certificate. If you downloaded it from the link above, click **More info**, then **Run anyway**.
+4. Wait a few seconds. The app opens by itself and puts a hamster icon on your Desktop.
+5. Type your name, pick **Pink** or **Blue**, and click **Let's go**.
+6. Click **Set my salary**, and you're ready.
+
+![The welcome screen, asking for a name and a theme](docs/welcome.png)
+
+**To change your name or theme later:** open **Settings** in the app.
+
+**Each new month,** the app asks for your salary. Confirm the last one or type the new amount.
+
+**To update:** download it again from the same link and open it. Your numbers stay.
+
+**To remove it:** open Windows **Settings > Apps > Installed apps**, find Coin Burrow and choose **Uninstall**. Your numbers stay on the computer. To erase them too, delete the folder `%APPDATA%\Coin Burrow`.
+
+**Mac or Linux:** there is no download for these yet.
+
+## What it does
+
+- Calls you by your name, in a pink or blue theme
+- Asks for your salary each new month, with the last one filled in, a savings goal, and how much you can spend per day
 - Spending by category, search, editing with undo, and repeating entries
 - A **For Mom and Dad** card: set a monthly amount for each, then press **Give**. It counts as spent only once you do.
 - A year view and CSV export
@@ -12,7 +40,7 @@ A cute pixel art desktop app for tracking a monthly salary and where it goes. A 
 
 The numbers in the pictures are made up.
 
-## Run it
+## For developers
 
 Needs [Node.js](https://nodejs.org) 22 or newer.
 

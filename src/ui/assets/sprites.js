@@ -19,7 +19,12 @@ export const COIN={id:'in',name:'Received',g:'............|...kkkkkk...|..kyyyyy
 
 /** Paint a 12x12 sprite at x,y on a 2D context. */
 export const paint=(x,g,ox,oy)=>g.forEach((r,j)=>[...r].forEach((c,i)=>{if(PAL[c]){x.fillStyle=PAL[c];x.fillRect(ox+i,oy+j,1,1)}}));
-let X=null;
+/** Room colours for each theme. */
+export const ROOMS={
+  pink:{page:'#f9adbd',wall:'#6b2f55',brick:'#743660',brickDark:'#612a4d',jar:'#9b6a95',jarDark:'#855680',lid:'#e2476a',lidLight:'#ff8aa3'},
+  blue:{page:'#a3d3f2',wall:'#28456f',brick:'#30507d',brickDark:'#213b61',jar:'#6d8fb8',jarDark:'#597aa3',lid:'#2f7fa8',lidLight:'#7cc3e6'}
+};
+let X=null,C=ROOMS.pink;
 const R=(c,x,y,w,h,g=X)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 const E=(c,cx,cy,rx,ry,g=X)=>{for(let y=-Math.floor(ry);y<=ry;y++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry+.6))));R(c,cx-w,cy+y,w*2+1,1,g)}};
 const sp=document.createElement('canvas');sp.width=64;sp.height=56;const S=sp.getContext('2d',{willReadFrequently:true});
@@ -47,10 +52,10 @@ function hamster(g,ox,oy,f,sad,t){ // sprite is 64x56 with its feet at y=52
 }
 function jar(x,y,f){ // 40 wide, 46 tall, base at y
   const k='#2e1328',t=y-46;
-  R(k,x+2,t+8,36,38);R(k,x,t+12,40,31);R('#9b6a95',x+2,t+10,36,34);R('#855680',x+30,t+10,8,34);
+  R(k,x+2,t+8,36,38);R(k,x,t+12,40,31);R(C.jar,x+2,t+10,36,34);R(C.jarDark,x+30,t+10,8,34);
   const n=Math.round(f*50);
   for(let i=0;i<n;i++){const r=Math.floor(i/5),cx=x+3+(i%5)*7-(r%2?1:0),cy=y-6-r*3;R('#a8660c',cx,cy+1,7,3);R('#ffc83d',cx,cy,7,3);R('#fff0ad',cx+1,cy,3,1);R('#d99a1c',cx+6,cy,1,3)}
-  R(k,x+4,t+1,32,8);R('#e2476a',x+5,t+2,30,6);R('#ff8aa3',x+5,t+2,30,2);
+  R(k,x+4,t+1,32,8);R(C.lid,x+5,t+2,30,6);R(C.lidLight,x+5,t+2,30,2);
   R('#ffffff',x+5,t+14,2,20);R('#ffffff',x+5,t+37,2,3);
 }
 
@@ -58,16 +63,16 @@ function jar(x,y,f){ // 40 wide, 46 tall, base at y
  * Draws the burrow. Call on resize, on data change, and about 6 times a second for the idle animation.
  * canvas must fill its parent and have CSS image-rendering: pixelated.
  * state: {frac: 0..1 share of money left, hasSalary, left: number (negative = overspent),
- *         items: category ids spent on this month, tick: frame counter, still: true for reduced motion}
+ *         theme: 'pink' or 'blue', items: category ids spent on this month, tick: frame counter, still: true for reduced motion}
  */
-export function drawScene(cv,{frac=0,hasSalary=false,left=0,items=[],tick=0,still=false}={}){
-  X=cv.getContext('2d');const mood={frac,has:hasSalary,left,items:CATS.filter(c=>items.includes(c.id))};
+export function drawScene(cv,{frac=0,hasSalary=false,left=0,items=[],tick=0,still=false,theme='pink'}={}){
+  C=ROOMS[theme];X=cv.getContext('2d');const mood={frac,has:hasSalary,left,items:CATS.filter(c=>items.includes(c.id))};
   const box=cv.getBoundingClientRect(),s=box.width<900?3:4;if(!box.width)return;
   const w=Math.ceil(box.width/s),h=Math.ceil(box.height/s);if(w!==cv.width||h!==cv.height){cv.width=w;cv.height=h}const W=w,H=h;
   X.imageSmoothingEnabled=false;
   const fl=H-13,phone=box.width<=600;
-  R('#6b2f55',0,0,W,H);
-  for(let y=6,r=0;y<fl;y+=15,r++)for(let x=r%2?-8:4;x<W;x+=34){R('#743660',x,y,9,2);R('#612a4d',x+14,y+7,6,2)}
+  R(C.wall,0,0,W,H);
+  for(let y=6,r=0;y<fl;y+=15,r++)for(let x=r%2?-8:4;x<W;x+=34){R(C.brick,x,y,9,2);R(C.brickDark,x+14,y+7,6,2)}
   R('#2e1328',0,fl-1,W,1);R('#c9714d',0,fl,W,H);R('#e08d62',0,fl,W,2);for(let x=10;x<W;x+=38){R('#a5563a',x,fl+2,1,H);R('#a5563a',x+17,fl+7,8,1)}
   const hx=phone?Math.round(W*.5-58):Math.round(W*.52),jx=hx+(phone?68:66),sad=mood.has&&mood.left<0;
   if(!phone&&W>jx+82){ // round window, sky follows the clock
@@ -86,5 +91,5 @@ export function drawScene(cv,{frac=0,hasSalary=false,left=0,items=[],tick=0,stil
   hamster(X,hx,fl-49,mood.frac,sad,still?1:tick);
 }
 
-/** App icon: the hamster on pink, as a square canvas. */
-export function drawIcon(size=256){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#f9adbd';g.fillRect(0,0,size,size);const k=document.createElement('canvas');k.width=64;k.height=56;hamster(k.getContext('2d'),0,0,.8,false,1);g.drawImage(k,0,size/16,size,size*56/64);return c}
+/** App icon: the hamster on pink (or another colour), as a square canvas. */
+export function drawIcon(size=256,back=ROOMS.pink.page){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle=back;g.fillRect(0,0,size,size);const k=document.createElement('canvas');k.width=64;k.height=56;hamster(k.getContext('2d'),0,0,.8,false,1);g.drawImage(k,0,size/16,size,size*56/64);return c}

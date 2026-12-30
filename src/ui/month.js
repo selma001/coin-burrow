@@ -20,7 +20,7 @@ export function monthMoved() {
 /* ---------- drawing ---------- */
 export function renderMonth() {
   const { data, month } = app, now = L.monthOf(app.today());
-  const s = L.monthSums(data, month), goal = data.settings.goal, name = L.monthName(month);
+  const s = L.monthSums(data, month), goal = data.settings.goal, you = data.settings.name, name = L.monthName(month);
   if (filter && !s.entries.some(e => e.kind === 'out' && e.category === filter)) filter = null;
   if (editing && !data.entries.some(e => e.id === editing)) resetForm();
   drawForm();
@@ -37,10 +37,10 @@ export function renderMonth() {
   drawList(s.entries);
 
   const has = s.cameIn > 0;
-  let caption = 'An empty jar, for now', hero = 'Hello!', line = 'Tell the hamster your salary and it will fill the jar.';
+  let caption = 'An empty jar, for now', hero = you ? `Hello, ${you}!` : 'Hello!', line = 'Tell the hamster your salary and it will fill the jar.';
   if (!has && s.spent) hero = `${money(s.spent)} spent`;
   if (has) {
-    caption = `${s.left < 0 ? 'Overspent' : 'Left'} in ${name}`;
+    caption = `${you ? `${s.left < 0 ? 'Careful' : 'Hi'} ${you}! ` : ''}${s.left < 0 ? 'Overspent' : 'Left'} in ${name}`;
     hero = money(Math.abs(s.left));
     if (s.left < 0) line = 'The jar is empty and the hamster is worried.';
     else if (month === now) {

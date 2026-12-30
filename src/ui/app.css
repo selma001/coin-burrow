@@ -1,5 +1,14 @@
 /* Layout for the app's screens. Colours, type and components come from kit.css. */
 [hidden]{display:none!important}
+
+/* Blue theme. Pink is the kit's own palette, so it needs nothing here. */
+:root[data-theme=blue]{
+  --page:#a3d3f2;--card:#f4f9ff;--hover:#d6e9fa;--wall:#28456f;--track:#d3dfeb;--rule:#c6d6e6;
+  --ink:#1d2c4d;--ink-soft:#465b7d;--on-wall-soft:#dcebff;--focus:#1f56b0;
+}
+:root[data-theme=blue] .dialog::backdrop{background:rgba(29,44,77,.8)}
+:root[data-theme=blue] .card:not(.dialog){box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),0 10px rgba(29,44,77,.2)}
+
 body{overflow-x:clip}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .soft{color:var(--ink-soft)}
@@ -72,14 +81,22 @@ i.in{background:var(--income)}i.out{background:var(--spent)}
 .dialog form{display:flex;flex-direction:column;gap:16px}
 .dialog h1{font-size:var(--t-total);line-height:1.1}
 .dialog .row{flex-wrap:nowrap}.dialog .row .field{flex:1 1 0}
-.dialog .btn-text{align-self:flex-start;padding:0 3px}
+.dialog .btn-text{margin-left:auto;padding:0 3px}
+/* Save stays in reach when the window is too short for the whole dialog. */
+#settingsForm .actions{position:sticky;bottom:-26px;margin-bottom:-26px;padding:6px 0 22px;background:var(--card)}
+.dialog .seg{align-self:flex-start}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.looks button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:3px solid transparent;background:none;cursor:pointer}
+.looks button:hover{background:var(--hover)}.looks button[aria-pressed=true]{border-color:var(--ink);background:var(--sun)}
+.looks canvas{width:128px;height:128px;border:3px solid var(--ink);image-rendering:pixelated}
 
 .toasts{position:fixed;inset:auto 0 18px;z-index:2;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
 .toast{pointer-events:auto;overflow-wrap:anywhere}.toast .btn{flex:none}
 
 @media (max-width:600px){
-  .scene{height:440px}
-  .say{--room:calc(100vw - 48px);justify-content:flex-start;padding-top:20px}
+  /* Grows if a long name needs another line, so the text never sits on the hamster. */
+  .scene{height:auto;min-height:440px}
+  .say{--room:calc(100vw - 48px);height:auto;justify-content:flex-start;padding-top:20px;padding-bottom:172px}
   .totals>div{flex:1 1 100%}
   .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tools,.tools .input{width:100%}

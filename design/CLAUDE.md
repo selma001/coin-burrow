@@ -29,13 +29,14 @@ Ask which system it must run on (Windows, macOS or Linux). Unless told otherwise
 ## Data
 ```
 settings  { goal: number, currency: string }              // currency defaults to "DA"
+          // added later: name, theme ("pink" | "blue"), momGift, dadGift, momFor, dadFor
 salary    { month: "YYYY-MM", amount: number }            // one per month in which it changed
 entry     { id, kind: "out" | "in", amount, category, note, date: "YYYY-MM-DD", repeats: boolean, createdAt }
 ```
 Category ids: `food out go home bills phone care wear fun gift other`. Names and colours are in `sprites.js`.
 
 ## How it works
-- **Salary carries forward.** A month uses the latest salary set in that month or earlier. Changing it never alters earlier months.
+- **Salary carries forward.** A month uses the latest salary set in that month or earlier. Changing it never alters earlier months. (Added later: the first time the app is open in a new month, it asks for that month's salary with the last one filled in. "Not yet" keeps the carried amount and asks again next time.)
 - **Came in** = salary + received entries. **Spent** = spent entries. **Left** = came in - spent.
 - **Per day** (current month only) = (left - goal) / days remaining including today, rounded down. If that is zero or less, say it dips into the savings goal.
 - **Comparison** under "Where it went": the current month against last month up to the same day; a past month against the whole month before it. Hide it if last month has no spending.
@@ -60,7 +61,7 @@ Use `drawIcon()` or `assets/app-icon.png` for the app icon.
 ## Look
 - Notched pixel corners come from four box-shadows (`.btn`, `.card`). No rounded corners, blur or gradients.
 - One font, one weight. Never fake bold. Don't swap in Pixelify Sans: its 5 looks like S.
-- One light palette, no dark theme.
+- Two light palettes, pink (the kit's own) and blue (added later, in `src/ui/app.css`). No dark theme.
 - Yellow means the main action, the selected item or the totals band. Nothing else.
 - Below 600px wide, move each list row's category and date under its name, so the amount stays visible without scrolling sideways. The narrow screenshot doesn't show this yet.
 

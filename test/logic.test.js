@@ -29,6 +29,15 @@ test('salary carries forward and never changes earlier months', () => {
   L.setSalary(d, '2026-10', 95000);
   assert.equal(d.salaries.length, 2);
 });
+test('salary is asked for once in each new month', () => {
+  const d = make([], [{ month: '2026-12', amount: 90000 }]);
+  assert.equal(L.salaryToConfirm(make(), '2026-12-30'), null);
+  assert.equal(L.salaryToConfirm(d, '2026-12-30'), null);
+  assert.equal(L.salaryToConfirm(d, '2027-01-01').amount, 90000);
+  L.setSalary(d, '2027-01', 90000);
+  assert.equal(L.salaryToConfirm(d, '2027-01-31'), null);
+  assert.equal(L.salaryToConfirm(d, '2027-02-01').amount, 90000);
+});
 test('came in, spent and left', () => {
   const d = make([entry('2026-12-01', 30000), entry('2026-12-21', 5000, { kind: 'in' }), entry('2026-11-30', 999)], [{ month: '2026-12', amount: 90000 }]);
   const s = L.monthSums(d, '2026-12');

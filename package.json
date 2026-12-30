@@ -1,7 +1,7 @@
 {
   "name": "coin-burrow",
   "productName": "Coin Burrow",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A cute offline pixel art desktop app to track a monthly salary, spending and family gifts.",
   "author": "selma001",
   "private": true,
@@ -28,7 +28,7 @@
       "icon": "build/icon.png"
     },
     "nsis": {
-      "artifactName": "Coin-Burrow-Setup-${version}.${ext}",
+      "artifactName": "Coin-Burrow-Setup.${ext}",
       "shortcutName": "Coin Burrow",
       "deleteAppDataOnUninstall": false
     }
