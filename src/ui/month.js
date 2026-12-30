@@ -90,6 +90,7 @@ function drawGifts(visible) {
       const entry = L.giftEntry(r, amount, defaultDate(), app.newId(), Date.now());
       delete giftDraft[r.id];
       addEntries(entry);
+      app.play('coin');
       app.toast(`Gave ${r.name} ${money(amount)}`, () => removeEntries(entry.id));
     };
     const last = r.given.reduce((a, e) => (!a || e.date > a.date ? e : a), null);
@@ -157,6 +158,7 @@ function submit(ev) {
     app.toast(`Changed ${label}`, () => app.change(d => { d.entries = d.entries.map(e => (e.id === old.id ? old : e)); }));
   } else {
     addEntries(entry);
+    app.play('coin');
     app.toast(`Added ${label}`, () => removeEntries(entry.id));
   }
   $('amount').focus({ preventScroll: true });
@@ -175,6 +177,7 @@ export function initMonth(shared) {
     const old = app.data.entries.find(e => e.id === editing);
     resetForm();
     removeEntries(old.id);
+    app.play('drop');
     app.toast(`Deleted ${old.note || L.categoryName(old)}`, () => addEntries(old));
     $('amount').focus({ preventScroll: true });
   };
@@ -182,6 +185,7 @@ export function initMonth(shared) {
   $('bring').onclick = () => {
     const copies = L.missingRepeats(app.data, app.month).map(e => L.copyInto(e, app.month, app.newId(), Date.now()));
     addEntries(...copies);
+    app.play('coin');
     app.toast(`Added ${copies.length} to ${L.monthName(app.month)}`, () => removeEntries(...copies.map(e => e.id)));
     $('search').focus({ preventScroll: true });
   };

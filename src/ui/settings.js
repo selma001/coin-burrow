@@ -1,8 +1,8 @@
-// Settings dialog: name, theme, salary, goal, currency, monthly money for Mom and Dad, and the CSV export.
+// Settings dialog: name, theme, sound, cursor, salary, goal, currency, monthly money for Mom and Dad, and the CSV export.
 import * as L from './logic.js';
 import { $, setError } from './dom.js';
 
-let app, theme;
+let app, theme, heard;
 const AMOUNTS = ['goal', 'momGift', 'dadGift'], TEXTS = ['momFor', 'dadFor'];
 function pickTheme(t) {
   theme = t;
@@ -20,6 +20,9 @@ export function openSettings() {
   $('currency').value = s.currency;
   $('name').value = s.name;
   pickTheme(s.theme);
+  // Shows what you actually hear, so both are off while muted.
+  heard = { music: s.music && !s.muted, sounds: s.sounds && !s.muted };
+  $('music').checked = heard.music; $('sounds').checked = heard.sounds; $('pixelCursor').checked = s.pixelCursor;
   clearError();
   $('dialog').showModal();
   $('salary').focus();
@@ -44,6 +47,10 @@ function submit(ev) {
     for (const id of TEXTS) d.settings[id] = $(id).value.trim();
     d.settings.name = $('name').value.trim();
     d.settings.theme = theme;
+    d.settings.pixelCursor = $('pixelCursor').checked;
+    const now = { music: $('music').checked, sounds: $('sounds').checked };
+    // Left alone, a mute stays just a mute and what was on before comes back with it.
+    if (now.music !== heard.music || now.sounds !== heard.sounds) Object.assign(d.settings, now, { muted: false });
     d.settings.currency = $('currency').value.trim() || 'DA';
   });
   $('dialog').close();

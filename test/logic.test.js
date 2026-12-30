@@ -29,14 +29,18 @@ test('salary carries forward and never changes earlier months', () => {
   L.setSalary(d, '2026-10', 95000);
   assert.equal(d.salaries.length, 2);
 });
-test('salary is asked for once in each new month', () => {
+test('salary is asked for at the end of a month, for the next one', () => {
   const d = make([], [{ month: '2026-12', amount: 90000 }]);
   assert.equal(L.salaryToConfirm(make(), '2026-12-30'), null);
-  assert.equal(L.salaryToConfirm(d, '2026-12-30'), null);
-  assert.equal(L.salaryToConfirm(d, '2027-01-01').amount, 90000);
-  L.setSalary(d, '2027-01', 90000);
-  assert.equal(L.salaryToConfirm(d, '2027-01-31'), null);
-  assert.equal(L.salaryToConfirm(d, '2027-02-01').amount, 90000);
+  assert.equal(L.salaryToConfirm(d, '2026-12-24'), null);
+  assert.deepEqual(L.salaryToConfirm(d, '2026-12-25'), { month: '2027-01', amount: 90000, payday: true });
+  assert.deepEqual(L.salaryToConfirm(d, '2027-01-03'), { month: '2027-01', amount: 90000, payday: false });
+  L.setSalary(d, '2027-01', 95000);
+  assert.equal(L.salaryToConfirm(d, '2026-12-31'), null);
+  assert.equal(L.salaryToConfirm(d, '2027-01-10'), null);
+  assert.deepEqual(L.salaryToConfirm(d, '2027-02-22'), { month: '2027-03', amount: 95000, payday: true });
+  assert.equal(L.monthSums(d, '2026-12').cameIn, 90000);
+  assert.equal(L.yearSums(d, '2027', '2026-12-31').cameIn, 0);
 });
 test('came in, spent and left', () => {
   const d = make([entry('2026-12-01', 30000), entry('2026-12-21', 5000, { kind: 'in' }), entry('2026-11-30', 999)], [{ month: '2026-12', amount: 90000 }]);

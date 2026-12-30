@@ -21,7 +21,9 @@ You need a Windows 10 or 11 computer. It's free, and there is no account to make
 
 **To change your name or theme later:** open **Settings** in the app.
 
-**Each new month,** the app asks for your salary. Confirm the last one or type the new amount.
+**When you get paid,** on any day, press **I got paid**. Confirm the last amount or type the new one, and pick which month it's for. The app also reminds you around the end of the month. If you choose **Not yet**, it asks again the next time you open it.
+
+**To mute it:** press the speaker button at the top, or Ctrl+M. In **Settings** you can switch the music, the sounds and the pixel cursor on or off separately.
 
 **To update:** download it again from the same link and open it. Your numbers stay.
 
@@ -32,10 +34,11 @@ You need a Windows 10 or 11 computer. It's free, and there is no account to make
 ## What it does
 
 - Calls you by your name, in a pink or blue theme
-- Asks for your salary each new month, with the last one filled in, a savings goal, and how much you can spend per day
+- An **I got paid** button for any day your salary arrives, a savings goal, and how much you can spend per day
 - Spending by category, search, editing with undo, and repeating entries
 - A **For Mom and Dad** card: set a monthly amount for each, then press **Give**. It counts as spent only once you do.
 - A year view and CSV export
+- A quiet lullaby, small click sounds and pixel cursors, with a mute button
 - Private and offline: no account, no tracking, no network use
 
 The numbers in the pictures are made up.

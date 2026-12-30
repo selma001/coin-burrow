@@ -18,7 +18,7 @@ const e = (date, category, amount, note, more = {}) => ({ id: `s${++n}`, kind: '
 function sample(extra = []) {
   const d = emptyData();
   Object.assign(d.settings, { goal: 15000, name: 'Sam' });
-  d.salaries = [{ month: '2026-01', amount: 85000 }, { month: '2026-10', amount: 90000 }, { month: '2026-12', amount: 90000 }];
+  d.salaries = [{ month: '2026-01', amount: 85000 }, { month: '2026-10', amount: 90000 }, { month: '2026-12', amount: 90000 }, { month: '2027-01', amount: 90000 }];
   d.entries = [...extra,
     e('2026-12-24', 'gift', 2900, 'Birthday present'), e('2026-12-24', 'bills', 2000, 'Electricity bill'), e('2026-12-24', 'care', 2000, 'Pharmacy'), e('2026-12-24', 'wear', 2000, 'Scarf'),
     e('2026-12-23', 'fun', 4100, 'Game night'), e('2026-12-22', 'go', 1800, 'Taxi'), e('2026-12-21', 'other', 5000, 'Tutoring', { kind: 'in' }), e('2026-12-20', 'out', 3200, 'Pizza with friends'),
@@ -30,7 +30,7 @@ function sample(extra = []) {
 async function open(dir, now = NOW) {
   const env = { ...process.env, COIN_BURROW_DATA: dir };
   delete env.ELECTRON_RUN_AS_NODE;
-  const app = await _electron.launch({ executablePath: process.env.COIN_BURROW_EXE || electron, args: process.env.COIN_BURROW_EXE ? [] : [root], env });
+  const app = await _electron.launch({ executablePath: process.env.COIN_BURROW_EXE || electron, args: [...(process.env.COIN_BURROW_EXE ? [] : [root]), '--mute-audio'], env });
   const page = await app.firstWindow(), problems = [];
   page.on('console', m => m.type() === 'error' && problems.push(m.text()));
   page.on('pageerror', x => problems.push(String(x)));
@@ -86,17 +86,21 @@ const checks = {
     assert.ok((await w.text('rows')).includes('<img src=x')); assert.equal(await page.locator('#rows img[src=x]').count(), 0);
     await w.close();
     assert.equal(saved(dir).entries.length, 3);
-    w = await open(dir); assert.equal(await w.text('hero'), nb('77 299,5 DA')); assert.equal(await w.text('caption'), 'Hi Sam! Left in December'); assert.ok(!await w.page.isVisible('#welcome, #newMonth')); await w.close();
-    // A new month asks for the salary, keeps asking after "Not yet", and leaves December alone.
+    w = await open(dir); assert.equal(await w.text('hero'), nb('77 299,5 DA')); assert.equal(await w.text('caption'), 'Hi Sam! Left in December'); assert.ok(!await w.page.isVisible('#welcome'));
+    // Payday on 30 December asks for January. After "Not yet" it asks again in January, and December stays alone.
+    assert.equal(await w.page.getAttribute('#paydayMonths [aria-pressed=true]', 'data-month'), '2027-01'); await w.fits('payday'); await w.page.screenshot({ path: path.join(out, 'payday.png'), scale: 'css' });
+    await w.page.click('#paydayLater'); await w.close();
     const january = new Date(2027, 0, 5, 10, 0);
-    w = await open(dir, january); assert.ok(await w.page.isVisible('#newMonth')); assert.equal(await w.page.inputValue('#newSalary'), nb('90 000'));
-    await w.page.click('#newMonthLater'); assert.equal(await w.text('hero'), nb('90 000 DA')); await w.close();
+    w = await open(dir, january); assert.ok(await w.page.isVisible('#payday')); assert.equal(await w.page.inputValue('#paydayAmount'), nb('90 000'));
+    await w.page.click('#paydayLater'); assert.equal(await w.text('hero'), nb('90 000 DA')); await w.close();
     w = await open(dir, january); await w.fits('new month'); await w.page.screenshot({ path: path.join(out, 'new-month.png'), scale: 'css' });
-    await w.page.fill('#newSalary', 'x'); await w.page.keyboard.press('Enter'); assert.ok(await w.page.isVisible('#newSalaryError'));
-    await w.page.fill('#newSalary', '95 000'); await w.page.keyboard.press('Enter'); assert.equal(await w.text('hero'), nb('95 000 DA'));
+    await w.page.fill('#paydayAmount', 'x'); await w.page.keyboard.press('Enter'); assert.ok(await w.page.isVisible('#paydayError'));
+    await w.page.fill('#paydayAmount', '95 000'); await w.page.keyboard.press('Enter'); assert.equal(await w.text('hero'), nb('95 000 DA'));
     await w.page.click('#prev'); assert.equal(await w.text('hero'), nb('77 299,5 DA')); await w.close();
     assert.deepEqual(saved(dir).salaries, [{ month: '2026-12', amount: 90000 }, { month: '2027-01', amount: 95000 }]);
-    w = await open(dir, january); assert.ok(!await w.page.isVisible('#newMonth')); await w.close();
+    w = await open(dir, january); assert.ok(!await w.page.isVisible('#payday')); await w.close();
+    w = await open(dir, new Date(2027, 0, 29, 10, 0)); await w.page.keyboard.press('Enter'); assert.equal(await w.text('hero'), nb('95 000 DA')); await w.close();
+    assert.deepEqual(saved(dir).salaries.at(-1), { month: '2027-02', amount: 95000 });
   },
   async 'month: list, filter, edit, delete, repeats'(dir) {
     const w = await open(dir), { page } = w;
@@ -111,6 +115,11 @@ const checks = {
     await page.click('#rows tr:nth-child(6) .btn-text'); assert.equal(await page.inputValue('#amount'), nb('1 800')); await w.shot('editing');
     await page.click('#remove'); assert.equal(await rows(), 9); await page.click('#undo'); assert.equal(await rows(), 10);
     await page.click('#rows tr:nth-child(6) .btn-text'); await page.fill('#amount', '2000'); await page.click('#save'); assert.equal(await w.text('hero'), nb('38 400 DA'));
+    await page.click('#undo'); assert.equal(await w.text('hero'), nb('38 600 DA'));
+    // "I got paid" on any day, for either month, and Undo puts the old salary back.
+    await page.click('#paidButton'); await page.fill('#paydayAmount', '91 000'); await page.click('#paydayMonths [data-month="2026-12"]'); assert.equal(await page.inputValue('#paydayAmount'), '91 000');
+    await page.screenshot({ path: path.join(out, 'paid.png'), scale: 'css' }); await page.keyboard.press('Escape'); assert.equal(await w.text('hero'), nb('38 600 DA'));
+    await page.click('#paidButton'); await page.click('#paydayMonths [data-month="2026-12"]'); await page.fill('#paydayAmount', '91 000'); await page.keyboard.press('Enter'); assert.equal(await w.text('hero'), nb('39 600 DA'));
     await page.click('#undo'); assert.equal(await w.text('hero'), nb('38 600 DA'));
     await page.click('#next'); assert.equal(await w.text('when'), 'January 2027');
     await w.close();
@@ -152,8 +161,34 @@ const checks = {
     assert.equal(seen.size, want);
     await w.close();
   },
+  async 'song, sounds, cursor and mute'(dir) {
+    let w = await open(dir), { page } = w;
+    const sound = () => page.evaluate(async () => (await import('app://burrow/sound.js')).soundState());
+    const until = async (what, test) => { for (let i = 0; i < 60; i++) { if (test(await sound())) return; await page.waitForTimeout(100); } assert.fail(what + ' ' + JSON.stringify(await sound())); };
+    await until('song starts by itself', s => s.started && s.running && s.level > 0.1);
+    // The song: right length, quiet, never distorted, no silent hole and no click where it loops.
+    const song = await page.evaluate(async () => {
+      const a = await (await import('app://burrow/sound.js')).renderSong(), rms = (i, n) => Math.sqrt(a.slice(i, i + n).reduce((t, x) => t + x * x, 0) / n);
+      const secs = Array.from({ length: Math.floor(a.length / 22050) }, (_, i) => rms(i * 22050, 22050));
+      let step = 0; for (let i = 1; i < a.length; i++) step = Math.max(step, Math.abs(a[i] - a[i - 1]));
+      return { seconds: a.length / 22050, peak: a.reduce((m, x) => Math.max(m, Math.abs(x)), 0), quietest: Math.min(...secs), loudest: Math.max(...secs), step, seam: Math.abs(a[0] - a.at(-1)) };
+    });
+    console.log('     song', JSON.stringify(song));
+    assert.ok(Math.abs(song.seconds - 51.2) < 0.1 && song.peak < 1 && song.quietest > 0.005 && song.seam <= song.step);
+    assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('#save')).cursor), /^url\("data:image\/png/);
+    await page.setViewportSize({ width: 900, height: 700 }).catch(() => {});
+    await page.click('#mute'); await until('muted', s => !s.music && !s.sounds && s.level < 0.01);
+    assert.equal(await page.getAttribute('#mute', 'aria-pressed'), 'true'); await page.screenshot({ path: path.join(out, 'muted.png'), scale: 'css' });
+    await page.keyboard.press('Control+m'); await until('back on', s => s.music && s.sounds && s.level > 0.1);
+    await page.click('#settings'); await page.uncheck('#music'); await page.uncheck('#pixelCursor'); await page.screenshot({ path: path.join(out, 'settings-sound.png'), scale: 'css' }); await page.click('#settingsForm .btn-main');
+    await until('only sounds', s => !s.music && s.sounds);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#save')).cursor), 'pointer');
+    await page.click('#mute'); await w.close();
+    w = await open(dir); page = w.page; await until('mute is remembered', s => !s.music && !s.sounds && !s.started);
+    await page.click('#mute'); await until('only what was on comes back', s => !s.music && s.sounds); await w.close();
+  },
 };
-const data = [null, sample(), sample([e('2026-12-28', 'wear', 52000, 'Winter coat and boots')]), sample()];
+const data = [null, sample(), sample([e('2026-12-28', 'wear', 52000, 'Winter coat and boots')]), sample(), sample()];
 const results = await Promise.allSettled(Object.entries(checks).map(async ([name, run], i) => {
   const dir = folder(i, data[i]);
   await run(dir);

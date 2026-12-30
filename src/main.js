@@ -20,7 +20,9 @@ function openWindow() {
     backgroundColor: '#f9adbd', title: 'Coin Burrow', show: false,
     icon: path.join(ui, 'assets', 'app-icon.png'),
     // Spellcheck is off because it would download dictionaries.
-    webPreferences: { preload: path.join(here, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { preload: path.join(here, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false,
+      // The song may start by itself; it is quiet and remembers being muted.
+      autoplayPolicy: 'no-user-gesture-required' },
   });
   // Shown once the page has drawn itself, so the blue theme never flashes pink. The timer is a safety net.
   const reveal = () => { if (win && !win.isVisible()) win.show(); };

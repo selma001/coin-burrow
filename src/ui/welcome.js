@@ -1,7 +1,7 @@
 // First opening: asks for a name and a theme.
 import { ROOMS, drawIcon } from './assets/sprites.js';
 import { $, h, setError } from './dom.js';
-import { askSalary } from './new-month.js';
+import { askSalary } from './payday.js';
 
 export function openWelcome(app) {
   let theme = app.data.settings.theme;
