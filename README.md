@@ -23,6 +23,8 @@ You need a Windows 10 or 11 computer. It's free, and there is no account to make
 
 **Each new month,** the app asks for your salary. Confirm the last one or type the new amount.
 
+**To mute it:** press the speaker button at the top, or Ctrl+M. In **Settings** you can switch the music, the sounds and the pixel cursor on or off separately.
+
 **To update:** download it again from the same link and open it. Your numbers stay.
 
 **To remove it:** open Windows **Settings > Apps > Installed apps**, find Coin Burrow and choose **Uninstall**. Your numbers stay on the computer. To erase them too, delete the folder `%APPDATA%\Coin Burrow`.
@@ -36,6 +38,7 @@ You need a Windows 10 or 11 computer. It's free, and there is no account to make
 - Spending by category, search, editing with undo, and repeating entries
 - A **For Mom and Dad** card: set a monthly amount for each, then press **Give**. It counts as spent only once you do.
 - A year view and CSV export
+- A quiet lullaby, small click sounds and pixel cursors, with a mute button
 - Private and offline: no account, no tracking, no network use
 
 The numbers in the pictures are made up.

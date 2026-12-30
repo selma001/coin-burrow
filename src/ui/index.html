@@ -12,6 +12,7 @@
 <body>
 <header class="top">
   <div class="brand">Coin Burrow</div>
+  <button type="button" class="btn" id="mute" aria-label="Mute music and sounds"></button>
   <div class="nav">
     <button type="button" class="btn" id="prev">&lt;</button>
     <div id="when" aria-live="polite"></div>
@@ -117,6 +118,11 @@
     <div class="row">
       <div class="field"><label for="dadGift">For Dad each month</label><input class="input" id="dadGift" inputmode="decimal" autocomplete="off" aria-describedby="settingsError"></div>
       <div class="field"><label for="dadFor">What it’s for</label><input class="input" id="dadFor" maxlength="60" placeholder="Gift" autocomplete="off"></div>
+    </div>
+    <div class="switches">
+      <label class="check"><input type="checkbox" id="music">Music</label>
+      <label class="check"><input type="checkbox" id="sounds">Sounds</label>
+      <label class="check"><input type="checkbox" id="pixelCursor">Pixel cursor</label>
     </div>
     <p class="error" id="settingsError" role="alert" hidden></p>
     <div class="actions"><button type="submit" class="btn btn-main">Save</button><button type="button" class="btn" id="settingsCancel">Cancel</button><button type="button" class="btn-text" id="csv">Save everything as CSV</button></div>

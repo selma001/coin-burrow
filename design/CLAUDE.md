@@ -29,7 +29,7 @@ Ask which system it must run on (Windows, macOS or Linux). Unless told otherwise
 ## Data
 ```
 settings  { goal: number, currency: string }              // currency defaults to "DA"
-          // added later: name, theme ("pink" | "blue"), momGift, dadGift, momFor, dadFor
+          // added later: name, theme ("pink" | "blue"), music, sounds, muted, pixelCursor, momGift, dadGift, momFor, dadFor
 salary    { month: "YYYY-MM", amount: number }            // one per month in which it changed
 entry     { id, kind: "out" | "in", amount, category, note, date: "YYYY-MM-DD", repeats: boolean, createdAt }
 ```

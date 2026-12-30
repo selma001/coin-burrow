@@ -11,7 +11,7 @@ export const PARENTS = [
 export const THEMES = ['pink', 'blue'];
 export const emptyData = () => ({
   version: 1,
-  settings: { name: '', theme: 'pink', goal: 0, currency: 'DA', momGift: 0, dadGift: 0, momFor: '', dadFor: '' },
+  settings: { name: '', theme: 'pink', music: true, sounds: true, muted: false, pixelCursor: true, goal: 0, currency: 'DA', momGift: 0, dadGift: 0, momFor: '', dadFor: '' },
   salaries: [],
   entries: [],
 });

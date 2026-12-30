@@ -30,7 +30,7 @@ function sample(extra = []) {
 async function open(dir, now = NOW) {
   const env = { ...process.env, COIN_BURROW_DATA: dir };
   delete env.ELECTRON_RUN_AS_NODE;
-  const app = await _electron.launch({ executablePath: process.env.COIN_BURROW_EXE || electron, args: process.env.COIN_BURROW_EXE ? [] : [root], env });
+  const app = await _electron.launch({ executablePath: process.env.COIN_BURROW_EXE || electron, args: [...(process.env.COIN_BURROW_EXE ? [] : [root]), '--mute-audio'], env });
   const page = await app.firstWindow(), problems = [];
   page.on('console', m => m.type() === 'error' && problems.push(m.text()));
   page.on('pageerror', x => problems.push(String(x)));
@@ -152,8 +152,34 @@ const checks = {
     assert.equal(seen.size, want);
     await w.close();
   },
+  async 'song, sounds, cursor and mute'(dir) {
+    let w = await open(dir), { page } = w;
+    const sound = () => page.evaluate(async () => (await import('app://burrow/sound.js')).soundState());
+    const until = async (what, test) => { for (let i = 0; i < 60; i++) { if (test(await sound())) return; await page.waitForTimeout(100); } assert.fail(what + ' ' + JSON.stringify(await sound())); };
+    await until('song starts by itself', s => s.started && s.running && s.level > 0.1);
+    // The song: right length, quiet, never distorted, no silent hole and no click where it loops.
+    const song = await page.evaluate(async () => {
+      const a = await (await import('app://burrow/sound.js')).renderSong(), rms = (i, n) => Math.sqrt(a.slice(i, i + n).reduce((t, x) => t + x * x, 0) / n);
+      const secs = Array.from({ length: Math.floor(a.length / 22050) }, (_, i) => rms(i * 22050, 22050));
+      let step = 0; for (let i = 1; i < a.length; i++) step = Math.max(step, Math.abs(a[i] - a[i - 1]));
+      return { seconds: a.length / 22050, peak: a.reduce((m, x) => Math.max(m, Math.abs(x)), 0), quietest: Math.min(...secs), loudest: Math.max(...secs), step, seam: Math.abs(a[0] - a.at(-1)) };
+    });
+    console.log('     song', JSON.stringify(song));
+    assert.ok(Math.abs(song.seconds - 51.2) < 0.1 && song.peak < 1 && song.quietest > 0.005 && song.seam <= song.step);
+    assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('#save')).cursor), /^url\("data:image\/png/);
+    await page.setViewportSize({ width: 900, height: 700 }).catch(() => {});
+    await page.click('#mute'); await until('muted', s => !s.music && !s.sounds && s.level < 0.01);
+    assert.equal(await page.getAttribute('#mute', 'aria-pressed'), 'true'); await page.screenshot({ path: path.join(out, 'muted.png'), scale: 'css' });
+    await page.keyboard.press('Control+m'); await until('back on', s => s.music && s.sounds && s.level > 0.1);
+    await page.click('#settings'); await page.uncheck('#music'); await page.uncheck('#pixelCursor'); await page.screenshot({ path: path.join(out, 'settings-sound.png'), scale: 'css' }); await page.click('#settingsForm .btn-main');
+    await until('only sounds', s => !s.music && s.sounds);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#save')).cursor), 'pointer');
+    await page.click('#mute'); await w.close();
+    w = await open(dir); page = w.page; await until('mute is remembered', s => !s.music && !s.sounds && !s.started);
+    await page.click('#mute'); await until('only what was on comes back', s => !s.music && s.sounds); await w.close();
+  },
 };
-const data = [null, sample(), sample([e('2026-12-28', 'wear', 52000, 'Winter coat and boots')]), sample()];
+const data = [null, sample(), sample([e('2026-12-28', 'wear', 52000, 'Winter coat and boots')]), sample(), sample()];
 const results = await Promise.allSettled(Object.entries(checks).map(async ([name, run], i) => {
   const dir = folder(i, data[i]);
   await run(dir);

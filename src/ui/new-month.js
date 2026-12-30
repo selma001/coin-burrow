@@ -19,6 +19,7 @@ export function askSalary(app) {
     if (amount === null) { setError('Type your salary, like 85000, or 0 for no salary.', $('newSalaryError'), $('newSalary')); $('newSalary').focus(); return; }
     $('newMonth').close();
     app.change(d => L.setSalary(d, month, amount));
+    app.play('coin');
     app.toast(`${name} salary: ${L.formatMoney(amount, app.data.settings.currency)}`, () => app.change(d => { d.salaries = d.salaries.filter(s => s.month !== month); }));
   };
   $('newMonth').showModal();
