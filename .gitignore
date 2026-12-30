@@ -1,0 +1,6 @@
+node_modules/
+dist/
+test-output/
+# Money data never belongs in the repository
+coin-burrow-data*.json*
+*.csv

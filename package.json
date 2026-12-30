@@ -1,0 +1,41 @@
+{
+  "name": "coin-burrow",
+  "productName": "Coin Burrow",
+  "version": "1.0.0",
+  "description": "A cute offline pixel art desktop app to track a monthly salary, spending and family gifts.",
+  "author": "selma001",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "test:app": "node test/app-check.mjs",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.selma001.coinburrow",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "artifactName": "Coin-Burrow-Setup-${version}.${ext}",
+      "shortcutName": "Coin Burrow",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}

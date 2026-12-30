@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin Burrow components</title>
+<link rel="stylesheet" href="kit.css">
+<style>main{max-width:1160px;margin:auto;padding:28px 24px 60px;display:grid;gap:28px}.r{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px}.sw{width:128px;font-size:18px;line-height:1.15}.sw i{display:block;height:56px;border:3px solid var(--ink);margin-bottom:4px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:28px}.sc{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));margin-top:14px}.sc .scene{height:250px}</style></head><body><main>
+<h1 style="font-size:52px;line-height:1">Coin Burrow components</h1>
+<section class="card"><h2>Colours</h2><div class="r" id="sw"></div></section>
+<section class="card"><h2>Type: Jersey 20</h2><div class="hero">38 600 DA</div><div style="font-size:34px">Totals 34</div><div style="font-size:30px">Card title 30</div><div style="font-size:25px">Month name 25</div><div>Body and buttons 21</div><div style="font-size:18px;color:var(--ink-soft)">Labels and small text 18</div></section>
+<section class="card"><h2>Hamster and jar</h2><div class="sc" id="sc"></div></section>
+<div class="g">
+<section class="card"><h2>Buttons</h2><div class="r"><button class="btn btn-main">Main action</button><button class="btn">Secondary</button><button class="btn" disabled>Disabled</button><button class="btn-text">Edit</button><div class="seg"><button class="btn" aria-pressed="true">Month</button><button class="btn" aria-pressed="false">Year</button></div></div></section>
+<section class="card"><h2>Message with undo</h2><div class="r"><div class="toast">Deleted Taxi <button class="btn">Undo</button></div></div></section>
+<section class="card"><h2>Fields</h2><div style="display:grid;gap:14px;margin-top:14px"><div class="field"><label for="a">Amount in DA</label><input class="input" id="a" placeholder="0"></div><div class="field"><label for="b">Amount in DA</label><input class="input" id="b" value="abc" aria-invalid="true"><span class="error">Type an amount above zero, like 1200.</span></div><label class="check"><input type="checkbox">Repeats every month</label><label class="check"><input type="checkbox" checked>Repeats every month</label></div></section>
+<section class="card"><h2>Category picker</h2><div class="cats" id="cats" style="margin-top:14px"></div></section>
+</div>
+<section class="card"><h2>Category bar</h2><div class="bar" style="margin-top:14px"><img src="assets/icons/food.png" alt=""><div><p><span>Groceries</span><span>8 400 DA · 15%</span></p><i><u style="width:28%;background:var(--c-food)"></u></i></div></div></section>
+<section class="card"><h2>List rows</h2><table class="list"><thead><tr><th scope="col">What</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col" class="num">Amount</th><th></th></tr></thead><tbody><tr><th scope="row"><div class="what"><img src="assets/icons/received.png" alt="">Tutoring</div></th><td>Received</td><td>Mon 21 Dec</td><td class="num in">+5 000 DA</td><td class="num"><button class="btn-text">Edit</button></td></tr><tr><th scope="row"><div class="what"><img src="assets/icons/home.png" alt="">Rent <span class="tag">repeats</span></div></th><td>Rent &amp; home</td><td>Tue 1 Dec</td><td class="num">−30 000 DA</td><td class="num"><button class="btn-text">Edit</button></td></tr></tbody></table></section>
+</main>
+<script>
+const names=['page','card','ink','ink-soft','wall','sun','income','spent','error','track','rule','hover'];
+sw.innerHTML=names.map(n=>`<div class="sw"><i style="background:var(--${n})"></i>--${n}<br>${getComputedStyle(document.documentElement).getPropertyValue('--'+n)}</div>`).join('');
+const C={food:'Groceries',out:'Eating out',go:'Transport',home:'Rent & home',bills:'Power & water',phone:'Phone & internet',care:'Health & beauty',wear:'Clothes',fun:'Fun',gift:'Gifts & family',other:'Other'};
+cats.innerHTML=Object.entries(C).map(([k,v],i)=>`<button class="cat" aria-pressed="${!i}"><img src="assets/icons/${k}.png" alt="">${v}</button>`).join('');
+sc.innerHTML=['month','over','empty'].map((s,i)=>`<figure style="margin:0"><img class="pixel" src="assets/scenes/${s}.png" alt="" style="width:100%;height:220px;object-fit:cover;object-position:76% 100%"><figcaption>${['Money left','Overspent','No salary yet'][i]}</figcaption></figure>`).join('');
+</script></body></html>

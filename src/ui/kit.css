@@ -1,0 +1,72 @@
+/* Coin Burrow UI kit: tokens and components. One fixed palette, no dark theme. */
+@font-face{font-family:"Jersey 20";src:url(assets/fonts/jersey-20-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:"Jersey 20";src:url(assets/fonts/jersey-20-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{
+  color-scheme:light;
+  /* surfaces */
+  --page:#f9adbd; --card:#fff5ec; --field:#ffffff; --hover:#ffe3e0; --wall:#6b2f55; --track:#ead9d6; --rule:#ecd3cf;
+  /* text */
+  --ink:#43203a; --ink-soft:#6f4a62; --on-wall:#ffffff; --on-wall-soft:#ffe3ea;
+  /* meaning */
+  --sun:#ffc83d;        /* main action, selected, totals band */
+  --income:#2f7fa8; --income-text:#1d6a8f; --spent:#e2476a; --error:#b3223f; --focus:#2f7fa8;
+  /* categories (bars) */
+  --c-food:#d43a55; --c-out:#d9772b; --c-go:#2f7fa8; --c-home:#8f5235; --c-bills:#b98500; --c-phone:#7a50a8;
+  --c-care:#d8628a; --c-wear:#38828f; --c-fun:#5f58b5; --c-gift:#c4582f; --c-other:#6f4a62;
+  /* type: one family, one weight; size does the work */
+  --font:"Jersey 20","VT323",monospace;
+  --t-hero:78px; --t-total:34px; --t-title:30px; --t-month:25px; --t-body:21px; --t-small:18px;
+  /* space and size */
+  --s1:4px; --s2:8px; --s3:14px; --s4:22px; --s5:28px; --hit:44px; --field-h:48px; --max:1160px;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/1.3 var(--font);font-synthesis:none}
+h1,h2,p{margin:0;font-weight:400}h2{font-size:var(--t-title);line-height:1.1}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.pixel{image-rendering:pixelated}
+
+/* Button. The notched pixel corner is four box-shadows and no border, so keep a 3px margin. */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);margin:3px;padding:6px 16px;border:0;background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;
+  box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink),inset 0 -4px rgba(0,0,0,.13)}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(2px);box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-main{background:var(--sun)}
+.btn-text{min-height:var(--hit);padding:0 8px;border:0;background:none;font-size:var(--t-small);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.seg{display:inline-flex;gap:3px;margin:0 3px}.seg .btn{margin:3px 0}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+
+.card{background:var(--card);margin:4px;padding:var(--s4);box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),0 10px rgba(67,32,58,.2)}
+.totals{display:flex;flex-wrap:wrap;gap:8px 24px;padding:14px 24px;background:var(--sun);border-bottom:4px solid var(--ink)}
+.totals>div{flex:1 1 200px}.totals b{display:block;font-weight:400;font-size:var(--t-total);line-height:1.1}
+
+.field{display:flex;flex-direction:column;gap:4px}.field label{font-size:var(--t-small);color:var(--ink-soft)}
+.input{width:100%;height:var(--field-h);padding:6px 12px;border:3px solid var(--ink);border-radius:0;background:var(--field)}
+.input[aria-invalid=true]{border-color:var(--error)}.error{color:var(--error);font-size:var(--t-small)}
+.check{display:flex;align-items:center;gap:12px;min-height:var(--hit);cursor:pointer}
+.check input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:3px solid var(--ink);background:var(--field)}
+.check input:checked{background:var(--ink);box-shadow:inset 0 0 0 4px var(--field)}
+
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;padding:8px 2px;border:3px solid transparent;background:none;font-size:var(--t-small);line-height:1.1;cursor:pointer}
+.cat:hover{background:var(--hover)}.cat[aria-pressed=true]{border-color:var(--ink);background:var(--sun)}
+.cat img,.bar img,.what img{width:36px;height:36px;flex:none;image-rendering:pixelated} /* 12px art at 3x */
+
+.bar{display:flex;gap:14px;align-items:center}.bar>div{flex:1}
+.bar p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}
+.bar i{display:block;height:12px;margin-top:4px;background:var(--track)}.bar i u{display:block;height:100%;min-width:4px}
+
+.list{width:100%;border-collapse:separate;border-spacing:0}
+.list th,.list td{padding:9px 8px;border-bottom:3px dotted var(--rule);text-align:left;font-weight:400}
+.list thead th{padding:6px 8px;border-bottom:3px solid var(--ink);font-size:var(--t-small);color:var(--ink-soft)}
+.list tbody tr:last-child>*{border-bottom:0}.list .num{text-align:right;white-space:nowrap}.list .in{color:var(--income-text)}
+.what{display:flex;gap:14px;align-items:center}.tag{padding:1px 8px;background:var(--page);font-size:var(--t-small)}
+
+.toast{display:inline-flex;gap:12px;align-items:center;padding:8px 18px;background:var(--ink);color:#fff}
+.dialog{border:0;width:448px;max-width:calc(100vw - 40px);color:inherit}.dialog::backdrop{background:rgba(67,32,58,.8)}
+
+.scene{position:relative;height:340px;overflow:hidden;background:var(--wall);color:var(--on-wall);border-block:4px solid var(--ink)}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.hero{font-size:var(--t-hero);line-height:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
