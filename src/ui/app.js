@@ -5,7 +5,7 @@ import { $, h } from './dom.js';
 import { initMonth, renderMonth, monthMoved } from './month.js';
 import { initYear, renderYear } from './year.js';
 import { initSettings, openSettings } from './settings.js';
-import { askSalary } from './new-month.js';
+import { askSalary, openPayday } from './payday.js';
 import { play, updateSound } from './sound.js';
 import { initCursors, speaker } from './pixels.js';
 import { openWelcome } from './welcome.js';
@@ -106,6 +106,10 @@ function render() {
   $('line').textContent = s.line;
   $('salaryButton').hidden = !s.button;
   $('salaryButton').textContent = s.button || '';
+  // Until there is a salary, setting it is the main thing to do.
+  const paid = s.button === 'Change salary';
+  $('paidButton').hidden = !paid;
+  $('salaryButton').classList.toggle('btn-main', !paid);
   $('totals').replaceChildren(...s.totals.map(([label, value]) => h('div', {}, label, h('b', {}, value))));
   const hasSalary = s.cameIn > 0;
   scene = {
@@ -144,6 +148,7 @@ async function start() {
   $('viewYear').onclick = () => show(app.month, 'year');
   $('settings').onclick = $('salaryButton').onclick = openSettings;
   $('undo').onclick = undo;
+  $('paidButton').onclick = () => openPayday(app);
   $('mute').onclick = toggleMute;
   initCursors();
   addEventListener('keydown', e => {

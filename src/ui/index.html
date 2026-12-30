@@ -31,7 +31,7 @@
     <div id="caption"></div>
     <h1 class="hero" id="hero"></h1>
     <div id="line"></div>
-    <button type="button" class="btn btn-main" id="salaryButton"></button>
+    <div class="actions"><button type="button" class="btn btn-main" id="paidButton">I got paid</button><button type="button" class="btn" id="salaryButton"></button></div>
   </div>
 </section>
 <section class="band" aria-label="Totals"><div class="totals" id="totals"></div></section>
@@ -139,12 +139,13 @@
   </form>
 </dialog>
 
-<dialog class="card dialog" id="newMonth" aria-labelledby="newMonthTitle">
-  <form id="newMonthForm" novalidate>
-    <h1 id="newMonthTitle"></h1>
-    <div class="field"><label for="newSalary" id="newSalaryLabel"></label><input class="input" id="newSalary" inputmode="decimal" autocomplete="off" aria-describedby="newSalaryError"><p class="error" id="newSalaryError" role="alert" hidden></p></div>
-    <div class="label" id="newMonthHelp"></div>
-    <div class="actions"><button type="submit" class="btn btn-main">Fill the jar</button><button type="button" class="btn" id="newMonthLater">Not yet</button></div>
+<dialog class="card dialog" id="payday" aria-labelledby="paydayTitle">
+  <form id="paydayForm" novalidate>
+    <h1 id="paydayTitle"></h1>
+    <div class="field"><label for="paydayAmount">Your salary</label><input class="input" id="paydayAmount" inputmode="decimal" autocomplete="off" aria-describedby="paydayError"><p class="error" id="paydayError" role="alert" hidden></p></div>
+    <div class="field"><div class="label" id="paydayMonthsLabel">Which month is it for?</div><div class="seg" id="paydayMonths" role="group" aria-labelledby="paydayMonthsLabel"></div></div>
+    <div class="label" id="paydayHelp"></div>
+    <div class="actions"><button type="submit" class="btn btn-main">Save salary</button><button type="button" class="btn" id="paydayLater"></button></div>
   </form>
 </dialog>
 

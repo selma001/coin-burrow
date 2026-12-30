@@ -87,10 +87,13 @@ export function salaryFor(data, month) {
   for (const s of data.salaries) if (s.month <= month && (!best || s.month > best.month)) best = s;
   return best;
 }
-/** Last known salary when this month's hasn't been confirmed yet, or null when there is nothing to ask. */
+/** Pay arrives at the end of a month and is for the month that follows. */
+const PAYDAY_WINDOW = 7;
+/** The month to ask a salary for and the last known amount, or null when there is nothing to ask. */
 export function salaryToConfirm(data, today) {
-  const last = salaryFor(data, monthOf(today));
-  return last && last.month !== monthOf(today) ? last : null;
+  const now = monthOf(today), payday = Number(today.slice(8)) > lastDay(now) - PAYDAY_WINDOW;
+  const month = payday ? shiftMonth(now, 1) : now, last = salaryFor(data, month);
+  return last && last.month !== month ? { month, amount: last.amount, payday } : null;
 }
 export function setSalary(data, month, amount) {
   data.salaries = data.salaries.filter(s => s.month !== month);

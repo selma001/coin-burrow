@@ -36,7 +36,7 @@ entry     { id, kind: "out" | "in", amount, category, note, date: "YYYY-MM-DD", 
 Category ids: `food out go home bills phone care wear fun gift other`. Names and colours are in `sprites.js`.
 
 ## How it works
-- **Salary carries forward.** A month uses the latest salary set in that month or earlier. Changing it never alters earlier months. (Added later: the first time the app is open in a new month, it asks for that month's salary with the last one filled in. "Not yet" keeps the carried amount and asks again next time.)
+- **Salary carries forward.** A month uses the latest salary set in that month or earlier. Changing it never alters earlier months. (Added later: an "I got paid" button works on any day, for this month or the next. As a reminder, in the last 7 days of a month the app asks for the next month's salary, with the last one filled in; if that was missed, it asks once the new month starts. "Not yet" keeps the carried amount and asks again next time.)
 - **Came in** = salary + received entries. **Spent** = spent entries. **Left** = came in - spent.
 - **Per day** (current month only) = (left - goal) / days remaining including today, rounded down. If that is zero or less, say it dips into the savings goal.
 - **Comparison** under "Where it went": the current month against last month up to the same day; a past month against the whole month before it. Hide it if last month has no spending.
